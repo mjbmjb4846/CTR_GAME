@@ -175,10 +175,15 @@ button:disabled {
   flex-direction: column;
 }
 
+/* Use block flow for scrolling tabs so tall History/Menu content can never squish buttons/headers */
+.view.view-scroll.is-active {
+  display: block;
+}
+
 .view-scroll {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 14px 14px calc(24px);
+  padding: 14px 14px 28px;
 }
 
 /* HOME VIEW: Carousel dominates vertical space */
@@ -627,10 +632,17 @@ html[data-theme="dark"] .btn-secondary {
 /* History List */
 .filter-row {
   display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: 44px;
   gap: 6px;
   overflow-x: auto;
   padding-bottom: 10px;
   scrollbar-width: none;
+}
+
+.filter-chip {
+  flex-shrink: 0;
 }
 
 .filter-row::-webkit-scrollbar {
@@ -1128,4 +1140,193 @@ html[data-theme="dark"] .toast {
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--text-muted);
+}
+
+/* v3 additions: pending cross-team actions, boost redeem-instead button, rulebook link, manual controls */
+.section-block, .stat-grid {
+  flex-shrink: 0;
+}
+
+.effect-tag.is-pending {
+  background: var(--purple-soft);
+  color: var(--purple);
+  border: 1px solid var(--purple);
+}
+
+.effect-order {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
+.effect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.btn-effect-act {
+  min-height: 29px;
+  padding: 0 9px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  font-weight: 800;
+  border-radius: 6px;
+  background: var(--purple-soft);
+  border: 1px solid var(--purple);
+  color: var(--purple);
+  white-space: nowrap;
+}
+
+.btn-effect-act.is-primary {
+  background: var(--orange-soft);
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+.btn-effect-act.is-subtle {
+  background: var(--surface-muted);
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+}
+
+.btn-effect-act:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.links-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+@media (max-width: 390px) {
+  .links-grid-3 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .links-grid-3 .link-btn:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.draw-foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-draw-alt {
+  min-height: 36px;
+  padding: 0 11px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.btn-draw-alt:hover {
+  border-color: var(--orange);
+  color: var(--text);
+}
+
+.deck-switch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+
+.btn-deck-opt {
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.btn-deck-opt.is-active {
+  border-color: var(--purple);
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+
+.manual-divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 12px 0;
+}
+
+.manual-subhead {
+  font-size: 0.73rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 0 0 8px;
+}
+
+.mult-chain {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  padding: 0 14px 4px;
+  text-align: center;
+}
+
+/* Card Art & Base Color Picker Controls */
+.color-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.color-row-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.color-row-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-hex {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.color-swatch {
+  width: 34px;
+  height: 28px;
+  padding: 1px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  cursor: pointer;
 }

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "meta": {
-    "name": "CATA Roulette IV",
-    "deckId": "cata-iv-default-v1",
+    "name": "test",
+    "deckId": "test",
     "description": "Configurable transit card game deck. Adjust counts, points, colors, and effect params freely; keep numeric `code` values stable (0-254) so existing save codes decode cleanly."
   },
   "rules": {
@@ -19,7 +19,9 @@
     "maxHistoryInSaveCode": 64,
     "cursePayoffMultiplier": 5,
     "cursePayoffMinCost": 25,
-    "allowPayoffNegativePoints": false
+    "allowPayoffNegativePoints": false,
+    "allowPenaltyPayoff": true,
+    "allowTakeNegativePoints": true
   },
   "categories": {
     "points": {
@@ -48,7 +50,8 @@
       "playable": true,
       "requiresDiscordCopy": false,
       "target": "self",
-      "footer": "Applies immediately on pick"
+      "footer": "Applies immediately on pick",
+      "allowRedeemInstead": true
     },
     "powerup": {
       "label": "Powerup",
@@ -90,7 +93,8 @@
       "playable": false,
       "requiresDiscordCopy": false,
       "target": "self",
-      "footer": "Triggers on draw \u2022 Cannot pick"
+      "footer": "Triggers on draw \u2022 Cannot pick",
+      "showNegativePoints": true
     },
     "gambit": {
       "label": "Gambit",
@@ -971,8 +975,10 @@
   ],
   "links": {
     "mapLabel": "Transit Map",
-    "mapUrl": "",
+    "mapUrl": "https://www.google.com/maps/d/u/0/edit?mid=1RqZTcANF7asoCyPEEGfoDNo4dzUlwbs&usp=sharing",
     "sheetLabel": "Point Entry Sheet",
-    "sheetUrl": ""
+    "sheetUrl": "https://docs.google.com/spreadsheets/d/1TZPkwHZyD7IcFhGFimMWdp5Os4CHynUl6zUyhJ50RA4/edit?usp=sharing",
+    "rulebookLabel": "Rulebook",
+    "rulebookUrl": "https://docs.google.com/document/d/1gxYKt3bV2SRMrq7hrlPcpbA03J3hFknDqIn7N1I8nQk/edit?usp=sharing"
   }
 }

@@ -478,3 +478,8 @@ body.reduce-motion .card-frame.is-selected .card-selected-aura { animation: none
 body.reduce-motion .card-frame.is-selected .card-selected-aura .sel-ring-march { animation: none; }
 body.reduce-motion .card-frame.just-revealed .card-sheen { animation: none; display: none; }
 body.reduce-motion .carousel-track { scroll-behavior: auto; }
+
+.card-frame.is-roadblock-pending {
+  outline: 3px dashed var(--danger);
+  outline-offset: 2px;
+}

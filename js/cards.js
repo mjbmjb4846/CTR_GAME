@@ -1,4 +1,24 @@
-// Inkscape SVG card template renderer, unique-ID scoping, word wrapping, and Discord formatter
+// Inkscape SVG card template renderer, art style presets, custom base colors, unique-ID scoping, word wrap, and Discord formatter
+
+export const FRONT_ART_PRESETS = [
+  { id: "default", label: "Default", path: "./assets/card-front.svg" },
+  { id: "cata", label: "CATA Design", path: "./assets/card-front-cata.svg" }
+];
+
+export const BACK_ART_PRESETS = [
+  { id: "default", label: "Transit 4 (Default)", path: "./assets/card-back.svg" },
+  { id: "classic", label: "Classic Grid", path: "./assets/card-back-classic.svg" }
+];
+
+// Default base colors for the CATA Design front art (red: curse, green: boost, blue: power-up, yellow: roadblock, brown: points)
+export const CATA_DEFAULT_COLORS = {
+  curse: "#D40000",
+  boost: "#1D8A43",
+  powerup: "#1F5FC4",
+  roadblock: "#C49A00",
+  points: "#7B4B2A",
+  gambit: "#66399E"
+};
 
 const FALLBACK_FRONT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350" width="250" height="350">
   <rect id="card-bg" x="0" y="0" width="250" height="350" rx="14" ry="14" fill="#FAF7F4"/>
@@ -22,11 +42,9 @@ const FALLBACK_FRONT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
 const FALLBACK_BACK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350" width="250" height="350">
   <rect x="0" y="0" width="250" height="350" rx="14" fill="#2D1B46"/>
   <rect x="10" y="10" width="230" height="330" rx="10" fill="none" stroke="#F2813A" stroke-width="2.5"/>
-  <polygon points="125,112 178,175 125,238 72,175" fill="#211235" stroke="#F2813A" stroke-width="3"/>
-  <circle cx="125" cy="175" r="16" fill="#F2813A"/>
+  <text x="125" y="210" fill="#FFFFFF" font-family="Consolas,monospace" font-size="120" font-weight="800" text-anchor="middle">4</text>
 </svg>`;
 
-// Crisp geometric category emblems (no emojis) injected into #card-icon-slot if empty
 const CATEGORY_ICONS = {
   points: `<polygon points="0,-13 11,-6 11,6 0,13 -11,6 -11,-6" fill="none" stroke="CURRENT" stroke-width="2.4"/><circle cx="0" cy="0" r="4" fill="CURRENT"/>`,
   boost: `<polyline points="-10,5 0,-9 10,5" fill="none" stroke="CURRENT" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="-7,12 0,2 7,12" fill="none" stroke="CURRENT" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
@@ -37,8 +55,8 @@ const CATEGORY_ICONS = {
 };
 
 const templateCache = {
-  front: null,
-  back: null,
+  fronts: new Map(),
+  backs: new Map(),
   byCategory: new Map()
 };
 
@@ -52,18 +70,50 @@ export function formatCardNumber(card) {
   return /^\d+$/.test(s) ? `#${s.padStart(3, "0")}` : `#${s}`;
 }
 
-export async function preloadCardTemplates(deck) {
-  try {
-    const [fRes, bRes] = await Promise.all([
-      fetch("./assets/card-front.svg", { cache: "no-store" }),
-      fetch("./assets/card-back.svg", { cache: "no-store" })
-    ]);
-    templateCache.front = fRes.ok ? await fRes.text() : FALLBACK_FRONT_SVG;
-    templateCache.back = bRes.ok ? await bRes.text() : FALLBACK_BACK_SVG;
-  } catch (_) {
-    templateCache.front = FALLBACK_FRONT_SVG;
-    templateCache.back = FALLBACK_BACK_SVG;
+export function getDisplayCardPoints(card, deck) {
+  if (!card) return "0";
+  const cat = deck?.categories?.[card.category];
+  if (card.points < 0) return String(card.points);
+  if (cat?.showNegativePoints && card.points > 0) return `-${Math.abs(card.points)}`;
+  return String(card.points);
+}
+
+export function getDefaultCategoryColor(catKey, catCfg, artStyle = "default", isDark = false) {
+  if (artStyle === "cata" && CATA_DEFAULT_COLORS[catKey]) {
+    return CATA_DEFAULT_COLORS[catKey];
   }
+  if (!catCfg) return isDark ? "#F2813A" : "#D95D1E";
+  return isDark ? (catCfg.colorDark || catCfg.colorLight) : (catCfg.colorLight || "#D95D1E");
+}
+
+function darkenHex(hex, factor = 0.36) {
+  const clean = String(hex || "").replace("#", "");
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return "#301010";
+  const r = Math.max(0, Math.round(parseInt(clean.slice(0, 2), 16) * factor));
+  const g = Math.max(0, Math.round(parseInt(clean.slice(2, 4), 16) * factor));
+  const b = Math.max(0, Math.round(parseInt(clean.slice(4, 6), 16) * factor));
+  return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+export async function preloadCardTemplates(deck) {
+  await Promise.all([
+    ...FRONT_ART_PRESETS.map(async (p) => {
+      try {
+        const res = await fetch(p.path, { cache: "no-store" });
+        if (res.ok) templateCache.fronts.set(p.id, await res.text());
+      } catch (_) {
+        // fallback handled at render
+      }
+    }),
+    ...BACK_ART_PRESETS.map(async (p) => {
+      try {
+        const res = await fetch(p.path, { cache: "no-store" });
+        if (res.ok) templateCache.backs.set(p.id, await res.text());
+      } catch (_) {
+        // fallback handled at render
+      }
+    })
+  ]);
 
   templateCache.byCategory.clear();
   if (deck?.rules?.useCategorySvgTemplates) {
@@ -100,7 +150,7 @@ function namespaceSvgIds(svgEl, prefix) {
         });
         if (v !== attr.value) el.setAttribute(attr.name, v);
       }
-      if ((attr.name === "href" || attr.name === "xlink:href") && attr.value.startsWith("#")) {
+      if ((attr.name === "href" || attr.name === "xlink:href" || attr.name === "inkscape:path-effect") && attr.value.startsWith("#")) {
         const key = attr.value.slice(1);
         if (renamed.has(key)) el.setAttribute(attr.name, `#${renamed.get(key)}`);
       }
@@ -162,27 +212,98 @@ function setSvgText(svgEl, id, value, options = {}) {
   });
 }
 
-export function getCategoryColor(catCfg, isDark) {
-  if (!catCfg) return isDark ? "#F2813A" : "#D95D1E";
-  return isDark ? (catCfg.colorDark || catCfg.colorLight) : (catCfg.colorLight || "#D95D1E");
+export function getCategoryColor(catCfg, isDark, customColor = "", artStyle = "default", catKey = "") {
+  if (customColor && /^#[0-9a-fA-F]{6}$/.test(customColor)) {
+    return customColor;
+  }
+  return getDefaultCategoryColor(catKey, catCfg, artStyle, isDark);
 }
 
-export function renderCardFrontSvg(card, deck, isDark = false) {
+export function renderCardFrontSvg(card, deck, isDark = false, opts = {}) {
+  const artStyle = opts.frontArt || "default";
+  const customColors = opts.categoryColors || {};
   const cat = deck.categories[card.category] || { label: card.category, badge: "", footer: "" };
-  const color = getCategoryColor(cat, isDark);
+  const color = getCategoryColor(cat, isDark, customColors[card.category], artStyle, card.category);
   const cardNum = formatCardNumber(card);
-  const raw = templateCache.byCategory.get(card.category) || templateCache.front || FALLBACK_FRONT_SVG;
+  const ptsStr = getDisplayCardPoints(card, deck);
+
+  const presetSvg = templateCache.fronts.get(artStyle) || templateCache.fronts.get("default") || FALLBACK_FRONT_SVG;
+  const raw = artStyle === "default"
+    ? (templateCache.byCategory.get(card.category) || presetSvg)
+    : presetSvg;
 
   const doc = new DOMParser().parseFromString(raw, "image/svg+xml");
   const svg = doc.documentElement;
   svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", `${cardNum ? cardNum + " " : ""}${cat.label} card: ${card.name}, ${card.points} points. ${card.text}`);
+  svg.setAttribute("aria-label", `${cardNum ? cardNum + " " : ""}${cat.label} card: ${card.name}, ${ptsStr} points. ${card.text}`);
   svg.removeAttribute("width");
   svg.removeAttribute("height");
 
-  namespaceSvgIds(svg, `cf${++renderCounter}`);
+  const isCata = svg.getAttribute("data-art-style") === "cata";
 
-  // Optional auto dark-mode theming (skip if custom SVG sets data-lock-colors="true")
+  // Adaptive effect text sizing so long descriptions always fit comfortably
+  const effElForSize = svg.querySelector("#card-effect");
+  if (effElForSize) {
+    const len = (card.text || "").length;
+    if (isCata) {
+      if (len > 210) {
+        effElForSize.setAttribute("font-size", "8.6");
+        effElForSize.setAttribute("data-max-chars", "36");
+        effElForSize.setAttribute("y", "140");
+      } else if (len > 140) {
+        effElForSize.setAttribute("font-size", "9.6");
+        effElForSize.setAttribute("data-max-chars", "33");
+        effElForSize.setAttribute("y", "144");
+      } else if (len > 90) {
+        effElForSize.setAttribute("font-size", "10.6");
+        effElForSize.setAttribute("data-max-chars", "30");
+        effElForSize.setAttribute("y", "148");
+      }
+    } else {
+      if (len > 210) {
+        effElForSize.setAttribute("font-size", "8.8");
+        effElForSize.setAttribute("data-max-chars", "34");
+        effElForSize.setAttribute("y", "194");
+      } else if (len > 140) {
+        effElForSize.setAttribute("font-size", "9.6");
+        effElForSize.setAttribute("data-max-chars", "31");
+        effElForSize.setAttribute("y", "198");
+      } else if (len > 90) {
+        effElForSize.setAttribute("font-size", "10.6");
+        effElForSize.setAttribute("data-max-chars", "28");
+        effElForSize.setAttribute("y", "204");
+      }
+    }
+  }
+
+  if (isCata) {
+    const topStop = svg.querySelector("#card-bg-stop-top");
+    const botStop = svg.querySelector("#card-bg-stop-bot");
+    if (topStop) topStop.setAttribute("stop-color", color);
+    if (botStop) botStop.setAttribute("stop-color", darkenHex(color, 0.36));
+
+    const catDisplay = cat.label || card.category;
+    const catEl = svg.querySelector("#card-category");
+    if (catEl && catDisplay.length > 7) {
+      catEl.setAttribute("font-size", catDisplay.length > 9 ? "18.5" : "20.5");
+    }
+    const ptsEl = svg.querySelector("#card-points");
+    if (ptsEl && ptsStr.length >= 2) {
+      ptsEl.setAttribute("font-size", ptsStr.length >= 3 ? "16.5" : "19");
+    }
+
+    setSvgText(svg, "card-category", catDisplay);
+    setSvgText(svg, "card-points", ptsStr);
+    setSvgText(svg, "card-title", card.name);
+    setSvgText(svg, "card-effect", card.text);
+    setSvgText(svg, "card-footer", card.footer || "");
+    setSvgText(svg, "card-number", card.number ?? card.code ?? "");
+    // Namespace <defs> IDs AFTER updating gradient stops so each card keeps its own category color
+    namespaceSvgIds(svg, `cf${++renderCounter}`);
+    return svg;
+  }
+
+  // Default template styling
   const lockColors = svg.getAttribute("data-lock-colors") === "true";
   const accent = svg.querySelector("#card-accent");
   if (accent && !lockColors) accent.setAttribute("fill", color);
@@ -214,34 +335,36 @@ export function renderCardFrontSvg(card, deck, isDark = false) {
     const badgeEl = svg.querySelector("#card-badge");
     if (badgeEl) badgeEl.setAttribute("fill", color);
     const ptsEl = svg.querySelector("#card-points");
-    if (ptsEl) ptsEl.setAttribute("fill", "#F4EFFA");
+    if (ptsEl) ptsEl.setAttribute("fill", ptsStr.startsWith("-") ? "#FF7E6B" : "#F4EFFA");
     const ptsLbl = svg.querySelector("#card-points-label");
     if (ptsLbl) ptsLbl.setAttribute("fill", "#B89AF0");
     const catEl = svg.querySelector("#card-category");
     if (catEl) catEl.setAttribute("fill", "#180F22");
+  } else if (!lockColors && ptsStr.startsWith("-")) {
+    const ptsEl = svg.querySelector("#card-points");
+    if (ptsEl) ptsEl.setAttribute("fill", "#B23222");
   }
 
-  // Fill text placeholders
   setSvgText(svg, "card-category", (cat.label || card.category).toUpperCase());
-  setSvgText(svg, "card-points", String(card.points));
+  setSvgText(svg, "card-points", ptsStr);
   setSvgText(svg, "card-badge", cat.badge || "");
   setSvgText(svg, "card-title", card.name);
   setSvgText(svg, "card-effect", card.text);
   setSvgText(svg, "card-footer", card.footer || cat.footer || "");
   setSvgText(svg, "card-number", cardNum);
 
-  // Inject subtle geometric emblem only when slot exists and is empty
   const slot = svg.querySelector("#card-icon-slot");
   if (slot && slot.children.length === 0) {
     const iconSvg = (CATEGORY_ICONS[card.category] || CATEGORY_ICONS.points).replaceAll("CURRENT", color);
     slot.innerHTML = iconSvg;
   }
 
+  namespaceSvgIds(svg, `cf${++renderCounter}`);
   return svg;
 }
 
-export function renderCardBackSvg() {
-  const raw = templateCache.back || FALLBACK_BACK_SVG;
+export function renderCardBackSvg(backArt = "default") {
+  const raw = templateCache.backs.get(backArt) || templateCache.backs.get("default") || FALLBACK_BACK_SVG;
   const doc = new DOMParser().parseFromString(raw, "image/svg+xml");
   const svg = doc.documentElement;
   svg.setAttribute("role", "img");
@@ -255,9 +378,10 @@ export function renderCardBackSvg() {
 export function formatDiscordMessage(card, deck, extraNote = "") {
   const cat = deck.categories[card.category] || { label: card.category };
   const num = formatCardNumber(card);
+  const ptsStr = getDisplayCardPoints(card, deck);
   const header = num
-    ? `**${num} · [${cat.label.toUpperCase()}] ${card.name}** (${card.points} pts)`
-    : `**[${cat.label.toUpperCase()}] ${card.name}** (${card.points} pts)`;
+    ? `**${num} · [${cat.label.toUpperCase()}] ${card.name}** (${ptsStr} pts)`
+    : `**[${cat.label.toUpperCase()}] ${card.name}** (${ptsStr} pts)`;
   const lines = [header, card.text];
   if (extraNote) {
     lines.push(`> ${extraNote}`);

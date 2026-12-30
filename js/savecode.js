@@ -1,19 +1,19 @@
 // Compact, case-insensitive alphanumeric save-code codec (Crockford Base32 + CRC-16/CCITT)
-import { CODE_TO_EFFECT_TYPE, EFFECT_TYPE_CODES } from "./effects.js";
+// Encodes format v2 (with deck flag, pending payloads, effect order, lastPlayedCard); decodes both v1 & v2.
+import { CODE_TO_EFFECT_TYPE, EFFECT_TYPE_CODES, sortEffectsChronologically } from "./effects.js";
 
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const DECODE_MAP = {};
 for (let i = 0; i < ALPHABET.length; i++) {
   DECODE_MAP[ALPHABET[i]] = i;
 }
-// Tolerate visually ambiguous characters
 DECODE_MAP["O"] = 0;
 DECODE_MAP["I"] = 1;
 DECODE_MAP["L"] = 1;
 
-const FORMAT_VERSION = 1;
+const FORMAT_VERSION = 2;
 
-// History action codes (0..15)
+// Exactly 16 history action codes (4 bits: 0..15)
 const HIST_ACTIONS = [
   "draw",
   "pick",
@@ -27,7 +27,10 @@ const HIST_ACTIONS = [
   "challenge",
   "nullify",
   "other",
-  "payoff"
+  "payoff",
+  "manual_effect",
+  "manual_card",
+  "deck_switch"
 ];
 const HIST_ACTION_TO_CODE = Object.fromEntries(HIST_ACTIONS.map((a, i) => [a, i]));
 
@@ -111,8 +114,8 @@ class ByteWriter {
     const c = Math.max(-2147483648, Math.min(2147483647, Math.round(v)));
     this.u32(c >>> 0);
   }
-  str(s) {
-    const bytes = new TextEncoder().encode(String(s || "").slice(0, 200));
+  str(s, maxLen = 200) {
+    const bytes = new TextEncoder().encode(String(s || "")).slice(0, maxLen);
     this.u8(bytes.length);
     for (const b of bytes) this.u8(b);
   }
@@ -151,16 +154,33 @@ export function encodeSaveState(state, cardMaps, options = {}) {
   const nowSec = Math.floor(Date.now() / 1000);
   const includeHistory = options.includeHistory ?? true;
   const maxHist = options.maxHistory ?? 64;
+  const isLegacyDeck = Boolean(options.isLegacyDeck);
+  const hasLastCard = Boolean(state.lastPlayedCard && Number.isFinite(state.lastPlayedCard.points));
   const w = new ByteWriter();
 
   // Header
   w.u8(FORMAT_VERSION);
-  const flags = includeHistory ? 0x01 : 0x00;
+  const flags =
+    (includeHistory ? 0x01 : 0x00) |
+    (isLegacyDeck ? 0x02 : 0x00) |
+    (hasLastCard ? 0x04 : 0x00);
   w.u8(flags);
-  w.i32(Math.round((state.points || 0) * 100)); // hundredths precision
+  w.i32(Math.round((state.points || 0) * 100));
   w.u32(nowSec);
   w.u16(Math.min(65535, state.challengesCompleted || 0));
   w.i8(Math.max(-128, Math.min(127, state.permHandBonus || 0)));
+
+  if (hasLastCard) {
+    const lc = state.lastPlayedCard;
+    const cardObj = cardMaps.byId.get(lc.cardId);
+    if (cardObj && cardObj.code <= 254) {
+      w.u8(cardObj.code);
+    } else {
+      w.u8(255);
+      w.str(lc.name || lc.cardId || "", 60);
+    }
+    w.i16(Math.round((lc.points || 0) * 100));
+  }
 
   // Hand
   const hand = (state.hand || []).slice(0, 255);
@@ -175,9 +195,9 @@ export function encodeSaveState(state, cardMaps, options = {}) {
     }
   }
 
-  // Active effects (filter out already-expired)
+  // Active & pending effects in exact chronological order
   const nowMs = nowSec * 1000;
-  const activeEff = (state.effects || []).filter(
+  const activeEff = sortEffectsChronologically((state.effects || []).slice()).filter(
     (e) =>
       EFFECT_TYPE_CODES[e.type] !== undefined &&
       (e.expiresAt == null || e.expiresAt > nowMs) &&
@@ -192,6 +212,8 @@ export function encodeSaveState(state, cardMaps, options = {}) {
     if (eff.charges != null) efFlags |= 0x02;
     if (eff.polarity === "bad") efFlags |= 0x04;
     if (eff.secondaryValue != null) efFlags |= 0x08;
+    if (eff.polarity === "pending") efFlags |= 0x10;
+    if (eff.note) efFlags |= 0x20;
     w.u8(efFlags);
 
     const card = cardMaps.byId.get(eff.sourceCardId);
@@ -199,10 +221,9 @@ export function encodeSaveState(state, cardMaps, options = {}) {
       w.u8(card.code);
     } else {
       w.u8(255);
-      w.str(eff.sourceCardId || "");
+      w.str(eff.sourceCardId || "", 60);
     }
 
-    // Store value * 100 as signed i16 (covers multipliers 0.5x..2x and deltas -1..+1 cleanly)
     w.i16(Math.round((eff.value ?? 0) * 100));
     if (efFlags & 0x08) w.i8(Math.round(eff.secondaryValue ?? 0));
     if (efFlags & 0x01) {
@@ -210,6 +231,7 @@ export function encodeSaveState(state, cardMaps, options = {}) {
       w.u16(remSec);
     }
     if (efFlags & 0x02) w.u8(Math.max(0, Math.min(255, eff.charges ?? 0)));
+    if (efFlags & 0x20) w.str(eff.note, 240);
   }
 
   // History (optional, capped to most recent maxHist)
@@ -219,7 +241,18 @@ export function encodeSaveState(state, cardMaps, options = {}) {
     for (const h of entries) {
       const actCode = HIST_ACTION_TO_CODE[h.action] ?? HIST_ACTION_TO_CODE.other;
       const hasPts = Number.isFinite(h.delta) && h.delta !== 0;
-      const hasNote = Boolean(h.note && (h.action === "manual_pts" || h.action === "challenge" || h.action === "other" || h.forceNote));
+      const hasNote = Boolean(
+        h.note &&
+        (
+          h.action === "manual_pts" ||
+          h.action === "manual_effect" ||
+          h.action === "manual_card" ||
+          h.action === "deck_switch" ||
+          h.action === "challenge" ||
+          h.action === "other" ||
+          h.forceNote
+        )
+      );
       const hasCard = Boolean(h.cardId);
       const pack =
         (actCode & 0x0f) |
@@ -237,11 +270,11 @@ export function encodeSaveState(state, cardMaps, options = {}) {
           w.u8(card.code);
         } else {
           w.u8(255);
-          w.str(h.cardId);
+          w.str(h.cardId, 60);
         }
       }
       if (hasPts) w.i16(Math.round(h.delta * 100));
-      if (hasNote) w.str(h.note);
+      if (hasNote) w.str(h.note, 180);
     }
   }
 
@@ -270,17 +303,32 @@ export function decodeSaveState(codeString, cardMaps) {
 
   const r = new ByteReader(payload);
   const version = r.u8();
-  if (version !== FORMAT_VERSION) {
+  if (version !== 1 && version !== 2) {
     throw new Error(`Unsupported save code version: ${version}.`);
   }
   const flags = r.u8();
   const hasHistory = (flags & 0x01) !== 0;
+  const isLegacyDeck = version >= 2 ? (flags & 0x02) !== 0 : null;
+  const hasLastCard = version >= 2 && (flags & 0x04) !== 0;
 
   const points = r.i32() / 100;
   const anchorSec = r.u32();
   const nowMs = Date.now();
   const challengesCompleted = r.u16();
   const permHandBonus = r.i8();
+
+  let lastPlayedCard = null;
+  if (hasLastCard) {
+    const code = r.u8();
+    const card = code === 255 ? null : cardMaps.byCode.get(code);
+    const label = code === 255 ? r.str() : (card ? card.name : `Card #${code}`);
+    const pts = r.i16() / 100;
+    lastPlayedCard = {
+      cardId: card ? card.id : "",
+      name: label,
+      points: pts
+    };
+  }
 
   const missingCards = new Set();
 
@@ -314,30 +362,32 @@ export function decodeSaveState(codeString, cardMaps) {
     const sourceCardId = srcCode === 255 ? r.str() : (cardMaps.byCode.get(srcCode)?.id || "");
     const value = r.i16() / 100;
     const secondaryValue = (efFlags & 0x08) ? r.i8() : null;
-    // Anchor timers relative to when the save code was generated (so pausing during device transfer isn't penalizing — or subtract elapsed!)
-    // Subtract elapsed real seconds so active timers stay synchronized across devices:
     const elapsedSec = Math.max(0, Math.floor(nowMs / 1000) - anchorSec);
     let expiresAt = null;
     if (efFlags & 0x01) {
       const remSec = r.u16();
-      const adjSec = remSec - elapsedSec;
-      expiresAt = nowMs + adjSec * 1000;
+      expiresAt = nowMs + (remSec - elapsedSec) * 1000;
     }
     const charges = (efFlags & 0x02) ? r.u8() : null;
+    const note = (efFlags & 0x20) ? r.str() : "";
     const type = CODE_TO_EFFECT_TYPE[typeCode];
     if (!type) continue;
     const card = cardMaps.byId.get(sourceCardId);
+    const polarity = (efFlags & 0x10) ? "pending" : ((efFlags & 0x04) ? "bad" : "good");
     effects.push({
       id: `ef_ld_${i}_${Math.random().toString(36).slice(2, 6)}`,
       sourceCardId,
       name: card ? card.name : type,
       type,
-      createdAt: anchorSec * 1000,
+      // Preserve exact chronological stacking order via monotonic offset
+      createdAt: anchorSec * 1000 + i,
+      seq: i + 1,
       expiresAt,
       charges,
       value,
       secondaryValue,
-      polarity: (efFlags & 0x04) ? "bad" : "good"
+      note,
+      polarity
     });
   }
 
@@ -360,12 +410,20 @@ export function decodeSaveState(codeString, cardMaps) {
       const note = hasNote ? r.str() : "";
       const card = cardId ? cardMaps.byId.get(cardId) : null;
       const action = HIST_ACTIONS[actCode] || "other";
+      const fallbackTitles = {
+        manual_pts: "Manual Adjustment",
+        manual_effect: "Manual Effect",
+        manual_card: "Manual Card",
+        deck_switch: "Deck Switched",
+        challenge: "Challenge Completed",
+        payoff: "Paid Off Penalty"
+      };
       history.push({
         id: `h_ld_${i}_${Math.random().toString(36).slice(2, 6)}`,
         ts: anchorSec * 1000 - agoSec * 1000,
         action,
         cardId,
-        title: card ? card.name : (action === "manual_pts" ? "Manual Adjustment" : action === "challenge" ? "Challenge Completed" : action === "payoff" ? "Paid Off Penalty" : "Event"),
+        title: card ? card.name : (fallbackTitles[action] || "Event"),
         delta,
         note
       });
@@ -374,14 +432,18 @@ export function decodeSaveState(codeString, cardMaps) {
 
   return {
     state: {
-      schemaVersion: 1,
+      schemaVersion: 2,
       points,
       permHandBonus,
       challengesCompleted,
+      effectSeq: effects.length,
+      lastPlayedCard,
       hand,
-      effects: effects.filter((e) => e.expiresAt == null || e.expiresAt > nowMs),
+      effects: sortEffectsChronologically(effects.filter((e) => e.expiresAt == null || e.expiresAt > nowMs)),
       history
     },
+    version,
+    isLegacyDeck,
     hasHistory,
     missingCards: Array.from(missingCards)
   };

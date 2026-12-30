@@ -76,7 +76,7 @@
         </div>
       </section>
 
-      <!-- EFFECTS: Active Buffs / Roadblocks / Curses -->
+      <!-- EFFECTS: Active Buffs / Roadblocks / Curses / Pending Actions -->
       <section class="view view-scroll" data-view="effects">
         <div class="stat-grid">
           <div class="stat-box">
@@ -92,6 +92,8 @@
             <div class="lbl">Challenges</div>
           </div>
         </div>
+
+        <div class="mult-chain hidden" id="mult-chain"></div>
 
         <div class="section-block">
           <div class="section-head">
@@ -115,31 +117,36 @@
         </div>
       </section>
 
-      <!-- MENU: Links, incoming curse, manual points, save/load, appearance, deck JSON -->
+      <!-- MENU: Links, incoming curse, manual points/controls, save/load, appearance, deck JSON -->
       <section class="view view-scroll" data-view="menu">
-        <!-- Quick Links (Google Maps & Google Sheet point entry) -->
+        <!-- Quick Links (Google Maps, Point Entry Sheet, Rulebook) -->
         <div class="section-block">
           <div class="section-head">
             <h2 class="section-title">Links</h2>
           </div>
-          <div class="links-grid" style="margin-bottom:10px;">
+          <div class="links-grid-3" style="margin-bottom:10px;">
             <a id="map-link-btn" class="btn btn-secondary link-btn is-disabled" target="_blank" rel="noopener noreferrer" aria-disabled="true">Transit Map</a>
             <a id="sheet-link-btn" class="btn btn-primary link-btn is-disabled" target="_blank" rel="noopener noreferrer" aria-disabled="true">Point Entry Sheet</a>
+            <a id="rulebook-link-btn" class="btn btn-ghost link-btn is-disabled" target="_blank" rel="noopener noreferrer" aria-disabled="true">Rulebook</a>
           </div>
           <details class="fold">
             <summary>Edit Link URLs</summary>
             <form id="links-form">
               <div class="field">
                 <label for="map-url-input">Google Maps URL</label>
-                <input id="map-url-input" class="input" type="url" placeholder="https://maps.google.com/..." />
+                <input id="map-url-input" class="input" type="url" placeholder="https://www.google.com/maps/..." />
               </div>
               <div class="field">
                 <label for="sheet-url-input">Google Sheet URL (Point Entry)</label>
                 <input id="sheet-url-input" class="input" type="url" placeholder="https://docs.google.com/spreadsheets/..." />
               </div>
+              <div class="field">
+                <label for="rulebook-url-input">Rulebook URL</label>
+                <input id="rulebook-url-input" class="input" type="url" placeholder="https://docs.google.com/document/..." />
+              </div>
               <div class="row-wrap">
                 <button type="submit" class="btn btn-primary btn-sm">Save Links</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="reset-links-btn">Clear Overrides</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="reset-links-btn">Restore Defaults</button>
               </div>
             </form>
           </details>
@@ -236,7 +243,36 @@
           </div>
         </div>
 
-        <!-- Deck Config & Stats -->
+        <!-- Card Art & Base Colors -->
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">Card Art &amp; Colors</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="reset-card-colors-btn">Reset Colors</button>
+          </div>
+          <div class="switch-row">
+            <div>
+              <div class="switch-label">Card Front Art</div>
+              <div class="switch-sub">Resets base colors on change</div>
+            </div>
+            <select id="front-art-select" class="select" style="width:150px;">
+              <option value="default">Default</option>
+              <option value="cata">CATA Design</option>
+            </select>
+          </div>
+          <div class="switch-row">
+            <div>
+              <div class="switch-label">Card Back Art</div>
+              <div class="switch-sub">Independent from front art</div>
+            </div>
+            <select id="back-art-select" class="select" style="width:150px;">
+              <option value="default">Transit 4</option>
+              <option value="classic">Classic Grid</option>
+            </select>
+          </div>
+          <div class="color-list" id="category-colors-list"></div>
+        </div>
+
+        <!-- Deck JSON & Stats -->
         <div class="section-block">
           <details class="fold">
             <summary>Deck JSON &amp; Stats</summary>
@@ -254,20 +290,80 @@
               </label>
               <button type="button" class="btn btn-ghost btn-sm" id="download-deck-btn">Export JSON</button>
               <button type="button" class="btn btn-ghost btn-sm" id="reshuffle-btn">Reshuffle</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="reset-deck-btn">Reset Default</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="reset-deck-btn">Reset Default (catr4)</button>
             </div>
           </details>
         </div>
 
-        <!-- Admin / Testing -->
+        <!-- Manual Controls: Switch Deck, Add/Remove Effect, Add Card, Reset -->
         <div class="section-block">
-          <details class="fold">
-            <summary>Manual Card &amp; Reset</summary>
-            <div class="field">
-              <label for="admin-card-select">Add card to hand</label>
-              <select id="admin-card-select" class="select"></select>
-            </div>
-            <button type="button" class="btn btn-secondary btn-full btn-sm" id="admin-add-card-btn" style="margin-bottom:10px;">Add to Hand</button>
+          <details class="fold" open>
+            <summary>Manual Controls</summary>
+
+            <!-- Switch Deck (populated dynamically from DECK_PRESETS in js/config.js) -->
+            <p class="manual-subhead">Active Deck</p>
+            <form id="deck-switch-form">
+              <div class="field">
+                <select id="deck-switch-select" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="deck-switch-reason">Reason (required to switch)</label>
+                <input id="deck-switch-reason" class="input" type="text" maxlength="120" placeholder="Reason for switching deck" required />
+              </div>
+              <button type="submit" class="btn btn-secondary btn-full btn-sm">Switch Deck</button>
+            </form>
+
+            <hr class="manual-divider" />
+
+            <!-- Manual Add Card -->
+            <p class="manual-subhead">Add Card to Hand</p>
+            <form id="admin-add-card-form">
+              <div class="field">
+                <select id="admin-card-select" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="admin-card-reason">Explanation (required)</label>
+                <input id="admin-card-reason" class="input" type="text" maxlength="120" placeholder="e.g. Stolen from Team B" required />
+              </div>
+              <button type="submit" class="btn btn-secondary btn-full btn-sm">Add Card to Hand</button>
+            </form>
+
+            <hr class="manual-divider" />
+
+            <!-- Manual Add Effect -->
+            <p class="manual-subhead">Add Effect Manually</p>
+            <form id="admin-add-effect-form">
+              <div class="field">
+                <select id="admin-effect-select" class="select"></select>
+              </div>
+              <div class="row-2">
+                <div class="field">
+                  <label for="admin-effect-override">Min / Charges (opt.)</label>
+                  <input id="admin-effect-override" class="input" type="number" min="1" step="1" placeholder="Default" />
+                </div>
+                <div class="field">
+                  <label for="admin-effect-reason">Explanation (required)</label>
+                  <input id="admin-effect-reason" class="input" type="text" maxlength="120" placeholder="Reason" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-secondary btn-full btn-sm">Add Effect</button>
+            </form>
+
+            <hr class="manual-divider" />
+
+            <!-- Manual Remove Effect -->
+            <p class="manual-subhead">Remove Active Effect</p>
+            <form id="admin-rm-effect-form">
+              <div class="field">
+                <select id="admin-rm-effect-select" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="admin-rm-effect-reason">Explanation (required)</label>
+                <input id="admin-rm-effect-reason" class="input" type="text" maxlength="120" placeholder="Reason" required />
+              </div>
+              <button type="submit" class="btn btn-danger btn-full btn-sm" id="admin-rm-effect-btn" style="margin-bottom:12px;">Remove Effect</button>
+            </form>
+
             <button type="button" class="btn btn-danger btn-full btn-sm" id="reset-game-btn">Reset Game State</button>
           </details>
         </div>
@@ -318,7 +414,10 @@
     </div>
     <div class="overlay-foot">
       <div class="code-meta" id="draw-status-text"></div>
-      <button type="button" class="btn btn-primary" id="draw-confirm-btn">Confirm</button>
+      <div class="draw-foot-actions">
+        <button type="button" class="btn-draw-alt hidden" id="draw-alt-btn"></button>
+        <button type="button" class="btn btn-primary" id="draw-confirm-btn">Confirm</button>
+      </div>
     </div>
   </div>
 

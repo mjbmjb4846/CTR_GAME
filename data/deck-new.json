@@ -1,0 +1,972 @@
+{
+  "schemaVersion": 2,
+  "meta": {
+    "name": "catr4",
+    "deckId": "catr4",
+    "description": "Deck generated from CATA Roulette IV (Planning) CSV with light balance tuning, filled-in card names/numbers, and completed row 54."
+  },
+  "rules": {
+    "baseHandLimit": 5,
+    "defaultDrawCount": 3,
+    "defaultPickCount": 1,
+    "multiplierStackMode": "multiply",
+    "applyMultiplierToDiscardClaims": false,
+    "requireAllCardsFlipped": true,
+    "roundPointsTo": 0.25,
+    "roadblockAutoDiscard": true,
+    "allowDrawWithEmptyHand": true,
+    "saveCodeDefaultIncludeHistory": true,
+    "maxHistoryInSaveCode": 64,
+    "allowPenaltyPayoff": false,
+    "allowTakeNegativePoints": true,
+    "cursePayoffMultiplier": 5,
+    "cursePayoffMinCost": 25,
+    "allowPayoffNegativePoints": false,
+    "useCategorySvgTemplates": false
+  },
+  "links": {
+    "mapLabel": "Transit Map",
+    "mapUrl": "https://www.google.com/maps/d/u/0/edit?mid=1RqZTcANF7asoCyPEEGfoDNo4dzUlwbs&usp=sharing",
+    "sheetLabel": "Point Entry Sheet",
+    "sheetUrl": "https://docs.google.com/spreadsheets/d/1TZPkwHZyD7IcFhGFimMWdp5Os4CHynUl6zUyhJ50RA4/edit?usp=sharing",
+    "rulebookLabel": "Rulebook",
+    "rulebookUrl": "https://docs.google.com/document/d/1gxYKt3bV2SRMrq7hrlPcpbA03J3hFknDqIn7N1I8nQk/edit?usp=sharing"
+  },
+  "categories": {
+    "points": {
+      "label": "Points",
+      "shortLabel": "PTS",
+      "badge": "REDEEM ONLY",
+      "colorLight": "#D95D1E",
+      "colorDark": "#F27D38",
+      "entersHand": true,
+      "instantOnPick": false,
+      "instantOnDraw": false,
+      "playable": false,
+      "requiresDiscordCopy": false,
+      "showNegativePoints": false,
+      "allowRedeemInstead": false,
+      "target": "self",
+      "footer": "Keep in hand \u2022 Redeem for points"
+    },
+    "powerup": {
+      "label": "Power-up",
+      "shortLabel": "PWR",
+      "badge": "SELF EFFECT",
+      "colorLight": "#66399E",
+      "colorDark": "#A783E8",
+      "entersHand": true,
+      "instantOnPick": false,
+      "instantOnDraw": false,
+      "playable": true,
+      "requiresDiscordCopy": true,
+      "showNegativePoints": false,
+      "allowRedeemInstead": false,
+      "target": "self",
+      "footer": "Keep in hand \u2022 Play or redeem"
+    },
+    "boost": {
+      "label": "Boost",
+      "shortLabel": "BST",
+      "badge": "INSTANT SELF",
+      "colorLight": "#B86E08",
+      "colorDark": "#E6A23C",
+      "entersHand": false,
+      "instantOnPick": true,
+      "instantOnDraw": false,
+      "playable": true,
+      "requiresDiscordCopy": false,
+      "showNegativePoints": false,
+      "allowRedeemInstead": true,
+      "target": "self",
+      "footer": "Applies on pick \u2022 Points optional"
+    },
+    "curse": {
+      "label": "Curse",
+      "shortLabel": "CRS",
+      "badge": "OPPONENT",
+      "colorLight": "#9C245B",
+      "colorDark": "#E06399",
+      "entersHand": true,
+      "instantOnPick": false,
+      "instantOnDraw": false,
+      "playable": true,
+      "requiresDiscordCopy": true,
+      "showNegativePoints": false,
+      "allowRedeemInstead": false,
+      "target": "opponent",
+      "footer": "Send on Discord or redeem"
+    },
+    "roadblock": {
+      "label": "Roadblock",
+      "shortLabel": "BLK",
+      "badge": "AUTO TRIGGER",
+      "colorLight": "#B23222",
+      "colorDark": "#E65F4C",
+      "entersHand": false,
+      "instantOnPick": false,
+      "instantOnDraw": true,
+      "playable": false,
+      "requiresDiscordCopy": false,
+      "showNegativePoints": true,
+      "allowRedeemInstead": false,
+      "target": "self",
+      "footer": "Take effect or take negative pts"
+    }
+  },
+  "cards": [
+    {
+      "code": 1,
+      "id": "pts_0",
+      "category": "points",
+      "name": "Free Transfer",
+      "points": 0,
+      "count": 1,
+      "text": "This card has no special effect.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 2,
+      "id": "pts_1",
+      "category": "points",
+      "name": "Single Zone",
+      "points": 1,
+      "count": 1,
+      "text": "This card has no special effect.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 3,
+      "id": "pts_2",
+      "category": "points",
+      "name": "Student Fare",
+      "points": 2,
+      "count": 1,
+      "text": "This card has no special effect.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 4,
+      "id": "pts_3",
+      "category": "points",
+      "name": "Local Fare",
+      "points": 3,
+      "count": 3,
+      "text": "This card has no special effect.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 5,
+      "id": "pts_4",
+      "category": "points",
+      "name": "Cross-Campus",
+      "points": 4,
+      "count": 3,
+      "text": "This card has no special effect.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 6,
+      "id": "pts_5",
+      "category": "points",
+      "name": "Standard Pass",
+      "points": 5,
+      "count": 4,
+      "text": "This card has no special effect.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 7,
+      "id": "pts_6",
+      "category": "points",
+      "name": "Express Token",
+      "points": 6,
+      "count": 3,
+      "text": "This card has no special effect.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 8,
+      "id": "pts_7",
+      "category": "points",
+      "name": "Limited Stop",
+      "points": 7,
+      "count": 2,
+      "text": "This card has no special effect.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 9,
+      "id": "pts_8",
+      "category": "points",
+      "name": "Day Pass",
+      "points": 8,
+      "count": 2,
+      "text": "This card has no special effect.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 10,
+      "id": "pts_9",
+      "category": "points",
+      "name": "All-Line Ticket",
+      "points": 9,
+      "count": 2,
+      "text": "This card has no special effect.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 20,
+      "id": "pwr_cash200",
+      "category": "powerup",
+      "name": "Cash Out 200%",
+      "points": 5,
+      "count": 1,
+      "text": "Discard a card of your choice from your hand, and claim 200% of its point value.",
+      "effect": {
+        "type": "discard_choice_claim",
+        "percent": 200,
+        "emptyDraw": 0
+      }
+    },
+    {
+      "code": 21,
+      "id": "pwr_steal_rnd",
+      "category": "powerup",
+      "name": "Blind Pickpocket",
+      "points": 6,
+      "count": 1,
+      "text": "Steal a random card from another team's hand. They must \"play effect\" for a randomly selected card in their hand (without receiving the effect). Manually add this card to your hand using the card number.",
+      "effect": {
+        "type": "steal_opponent",
+        "mode": "random"
+      }
+    },
+    {
+      "code": 22,
+      "id": "pwr_echo",
+      "category": "powerup",
+      "name": "Double Back",
+      "points": 6,
+      "count": 2,
+      "text": "Earn points equal to the value of your last played card.",
+      "effect": {
+        "type": "last_played_card_points"
+      }
+    },
+    {
+      "code": 23,
+      "id": "pwr_slot_2h",
+      "category": "powerup",
+      "name": "Spare Seat",
+      "points": 3,
+      "count": 1,
+      "text": "Expand your maximum hand size by one for the next two hours. When your hand contracts, if necessary, you must immediately discard a card of your choice to comply with the new limit.",
+      "effect": {
+        "type": "hand_slot_time",
+        "delta": 1,
+        "minutes": 120
+      }
+    },
+    {
+      "code": 24,
+      "id": "pwr_deflect",
+      "category": "powerup",
+      "name": "Curse Deflect",
+      "points": 6,
+      "count": 2,
+      "text": "Play this card in response to a curse. Ignore the effects of that curse.",
+      "effect": {
+        "type": "curse_counter_discard"
+      }
+    },
+    {
+      "code": 25,
+      "id": "pwr_cleanse_1",
+      "category": "powerup",
+      "name": "Clear Signal",
+      "points": 3,
+      "count": 1,
+      "text": "Nullify one curse or roadblock currently affecting your team.",
+      "effect": {
+        "type": "nullify_one"
+      }
+    },
+    {
+      "code": 26,
+      "id": "pwr_block_1",
+      "category": "powerup",
+      "name": "Curse Shield",
+      "points": 7,
+      "count": 1,
+      "text": "Block the next curse that is cast on your team.",
+      "effect": {
+        "type": "block_next_curse",
+        "charges": 1
+      }
+    },
+    {
+      "code": 27,
+      "id": "pwr_block_30",
+      "category": "powerup",
+      "name": "Green Corridor",
+      "points": 4,
+      "count": 1,
+      "text": "Block all curses cast on you for the next 30 minutes.",
+      "effect": {
+        "type": "block_curses_time",
+        "minutes": 30
+      }
+    },
+    {
+      "code": 28,
+      "id": "pwr_skip_nearby",
+      "category": "powerup",
+      "name": "Express Transfer",
+      "points": 7,
+      "count": 1,
+      "text": "You may ignore the nearby challenges rule one time (i.e. you may complete two challenges back-to-back without taking a bus in between).",
+      "effect": {
+        "type": "ignore_nearby_once",
+        "charges": 1
+      }
+    },
+    {
+      "code": 29,
+      "id": "pwr_tag_30",
+      "category": "powerup",
+      "name": "Tag Bounty 30",
+      "points": 5,
+      "count": 1,
+      "text": "If you tag another team in the next 30 minutes, draw and keep four cards, in addition to the usual reward of 15 points. (Like challenges, this is limited by your hand size.) Ignore the effects of any roadblocks.",
+      "effect": {
+        "type": "pending_conditional_draw",
+        "minutes": 30,
+        "draw": 4,
+        "pick": 4,
+        "ignoreRoadblocks": true,
+        "bonusPoints": 15,
+        "isTag": true,
+        "condition": "Tag another team"
+      }
+    },
+    {
+      "code": 30,
+      "id": "pwr_ghost_30",
+      "category": "powerup",
+      "name": "Ghost Bus",
+      "points": 3,
+      "count": 1,
+      "text": "Turn off your team's location sharing for the next 30 minutes.",
+      "effect": {
+        "type": "location_off_time",
+        "minutes": 30
+      }
+    },
+    {
+      "code": 31,
+      "id": "pwr_perm_draw",
+      "category": "powerup",
+      "name": "Extra Dispatch",
+      "points": 7,
+      "count": 1,
+      "text": "Permanently draw one extra card for all challenges completed.",
+      "effect": {
+        "type": "draw_bonus_perm",
+        "drawDelta": 1
+      }
+    },
+    {
+      "code": 32,
+      "id": "pwr_split_30",
+      "category": "powerup",
+      "name": "Split Shift",
+      "points": 7,
+      "count": 1,
+      "text": "Your team members may split up for the next 30 minutes. (For 30 minutes, you may ignore rule 1(k).) During this period, your team members may converse using the voice channel in Discord. During this period, the nearby challenges rule applies to each individual person as if they were a team.",
+      "effect": {
+        "type": "split_team_time",
+        "minutes": 30
+      }
+    },
+    {
+      "code": 33,
+      "id": "pwr_wait_30",
+      "category": "powerup",
+      "name": "Long Layover",
+      "points": 7,
+      "count": 1,
+      "text": "If you have not taken transit in the last 30 minutes, draw and keep three cards. (Like challenges, this is limited by your hand size.)",
+      "effect": {
+        "type": "conditional_draw_keep",
+        "draw": 3,
+        "pick": 3,
+        "ignoreRoadblocks": false,
+        "condition": "Have not taken transit in the last 30 minutes"
+      }
+    },
+    {
+      "code": 34,
+      "id": "pwr_empty_2",
+      "category": "powerup",
+      "name": "Last Ride",
+      "points": 5,
+      "count": 1,
+      "text": "If you have no cards in your hand (after playing this), draw two cards.",
+      "effect": {
+        "type": "empty_hand_draw",
+        "draw": 2,
+        "pick": 2
+      }
+    },
+    {
+      "code": 35,
+      "id": "pwr_full4",
+      "category": "powerup",
+      "name": "Four-Pack",
+      "points": 4,
+      "count": 1,
+      "text": "If you have four cards in your hand (after playing this), gain 12 points.",
+      "effect": {
+        "type": "exact_hand_points",
+        "requiredCards": 4,
+        "rewardPoints": 12
+      }
+    },
+    {
+      "code": 36,
+      "id": "pwr_full5",
+      "category": "powerup",
+      "name": "Packed Bus",
+      "points": 3,
+      "count": 1,
+      "text": "If you have five cards in your hand (after playing this), gain 16 points.",
+      "effect": {
+        "type": "exact_hand_points",
+        "requiredCards": 5,
+        "rewardPoints": 16
+      }
+    },
+    {
+      "code": 37,
+      "id": "pwr_curse_pts",
+      "category": "powerup",
+      "name": "Hazard Pay",
+      "points": 6,
+      "count": 1,
+      "text": "For the rest of the game, if a curse is played against you, gain 2 points.",
+      "effect": {
+        "type": "perm_curse_bonus_pts",
+        "bonusPoints": 2
+      }
+    },
+    {
+      "code": 38,
+      "id": "pwr_tag_25",
+      "category": "powerup",
+      "name": "Prime Bounty",
+      "points": 4,
+      "count": 1,
+      "text": "For the rest of the game, you gain 25 points per tag (instead of the usual 15).",
+      "effect": {
+        "type": "perm_tag_bonus",
+        "tagPoints": 25
+      }
+    },
+    {
+      "code": 39,
+      "id": "pwr_new_route",
+      "category": "powerup",
+      "name": "Explorer Pass",
+      "points": 3,
+      "count": 1,
+      "text": "For the rest of the game, every time you ride a bus route you have not previously ridden, gain 1 point.",
+      "effect": {
+        "type": "perm_new_route_bonus",
+        "bonusPoints": 1
+      }
+    },
+    {
+      "code": 40,
+      "id": "pwr_chal_pts",
+      "category": "powerup",
+      "name": "Frequent Rider",
+      "points": 4,
+      "count": 1,
+      "text": "For the rest of the game, every time you complete a challenge, gain 1 point.",
+      "effect": {
+        "type": "perm_challenge_bonus",
+        "bonusPoints": 1
+      }
+    },
+    {
+      "code": 50,
+      "id": "bst_still_10",
+      "category": "boost",
+      "name": "Hold Position",
+      "points": 5,
+      "count": 1,
+      "text": "If you do not walk, run, skip, jog, or stand up for the next 10 minutes, draw and keep two cards. (Like challenges, this is limited by your hand size.)",
+      "effect": {
+        "type": "pending_conditional_draw",
+        "minutes": 10,
+        "draw": 2,
+        "pick": 2,
+        "ignoreRoadblocks": false,
+        "condition": "Stay seated/still for 10 min"
+      }
+    },
+    {
+      "code": 51,
+      "id": "bst_echo",
+      "category": "boost",
+      "name": "Echo Fare",
+      "points": 5,
+      "count": 1,
+      "text": "Earn points equal to the value of your last played card.",
+      "effect": {
+        "type": "last_played_card_points"
+      }
+    },
+    {
+      "code": 52,
+      "id": "bst_steal_pick",
+      "category": "boost",
+      "name": "Ticket Heist",
+      "points": 7,
+      "count": 1,
+      "text": "Steal a card of your choice from another team's hand. They must show you their entire hand, and \"play effect\" for a card of your choice. (They do not receive the effect.) Manually add this card to your hand using the card number.",
+      "effect": {
+        "type": "steal_opponent",
+        "mode": "choice"
+      }
+    },
+    {
+      "code": 53,
+      "id": "bst_drw2_60",
+      "category": "boost",
+      "name": "Bonus Pull 60",
+      "points": 5,
+      "count": 1,
+      "text": "Draw (not keep) two extra cards for each challenge completion in the next 60 minutes.",
+      "effect": {
+        "type": "draw_bonus_time",
+        "drawDelta": 2,
+        "minutes": 60
+      }
+    },
+    {
+      "code": 54,
+      "id": "bst_drw2_pck1_60",
+      "category": "boost",
+      "name": "Express Pull 60",
+      "points": 7,
+      "count": 1,
+      "text": "Draw two extra cards and keep one extra card for the completion of challenges in the next 60 minutes.",
+      "effect": {
+        "type": "draw_pick_bonus_time",
+        "drawDelta": 2,
+        "pickDelta": 1,
+        "minutes": 60
+      }
+    },
+    {
+      "code": 55,
+      "id": "bst_cash300",
+      "category": "boost",
+      "name": "Cash Out 300%",
+      "points": 7,
+      "count": 1,
+      "text": "Discard a card of your choice from your hand, and claim 300% of its point value. If you have no cards in your hand, draw one card.",
+      "effect": {
+        "type": "discard_choice_claim",
+        "percent": 300,
+        "emptyDraw": 1
+      }
+    },
+    {
+      "code": 56,
+      "id": "bst_slot_perm",
+      "category": "boost",
+      "name": "Hand Upgrade",
+      "points": 3,
+      "count": 1,
+      "text": "Permanently expand your maximum hand size by one.",
+      "effect": {
+        "type": "hand_slot_perm",
+        "delta": 1
+      }
+    },
+    {
+      "code": 57,
+      "id": "bst_cleanse_all",
+      "category": "boost",
+      "name": "Green Wave",
+      "points": 7,
+      "count": 1,
+      "text": "Nullify all negative effects currently affecting your team.",
+      "effect": {
+        "type": "nullify_all"
+      }
+    },
+    {
+      "code": 58,
+      "id": "bst_tag_60",
+      "category": "boost",
+      "name": "Tag Bounty 60",
+      "points": 4,
+      "count": 1,
+      "text": "If you tag another team in the next 60 minutes, draw and keep four cards, in addition to the usual reward of 15 points. (Like challenges, this is limited by your hand size.) Ignore the effects of any roadblocks.",
+      "effect": {
+        "type": "pending_conditional_draw",
+        "minutes": 60,
+        "draw": 4,
+        "pick": 4,
+        "ignoreRoadblocks": true,
+        "bonusPoints": 15,
+        "isTag": true,
+        "condition": "Tag another team"
+      }
+    },
+    {
+      "code": 59,
+      "id": "bst_sign_30",
+      "category": "boost",
+      "name": "Mainline Sign",
+      "points": 6,
+      "count": 1,
+      "text": "If you find a Saginaw or Grand River street sign in the next 30 minutes, draw and keep three cards. (Like challenges, this is limited by your hand size.) Send proof to the #card-plays channel.",
+      "effect": {
+        "type": "pending_conditional_draw",
+        "minutes": 30,
+        "draw": 3,
+        "pick": 3,
+        "ignoreRoadblocks": false,
+        "requireDiscordProof": true,
+        "condition": "Find a Saginaw or Grand River street sign"
+      }
+    },
+    {
+      "code": 60,
+      "id": "bst_catchup",
+      "category": "boost",
+      "name": "Fare Subsidy",
+      "points": 4,
+      "count": 1,
+      "text": "If you currently have the fewest number of points, gain 12 points. If you have the second-fewest number of points, gain 8 points. Otherwise, gain 4 points.",
+      "effect": {
+        "type": "rank_bonus_points",
+        "options": [
+          {
+            "label": "Fewest points",
+            "points": 12
+          },
+          {
+            "label": "2nd-fewest points",
+            "points": 8
+          },
+          {
+            "label": "Other",
+            "points": 4
+          }
+        ]
+      }
+    },
+    {
+      "code": 61,
+      "id": "bst_no_disembark",
+      "category": "boost",
+      "name": "No-Stop Zone",
+      "points": 5,
+      "count": 1,
+      "text": "For the next 60 minutes, no teams may disembark transit within one mile of your current location.",
+      "effect": {
+        "type": "no_disembark_zone_time",
+        "minutes": 60
+      }
+    },
+    {
+      "code": 70,
+      "id": "crs_jacks",
+      "category": "curse",
+      "name": "Jumping Jacks",
+      "points": 0,
+      "takeNegativePoints": -3,
+      "count": 1,
+      "text": "One of your team members must do five jumping jacks within the next 10 minutes. If you do not do five jumping jacks, you lose 3 points.",
+      "effect": {
+        "type": "curse_jacks_or_lose",
+        "minutes": 10,
+        "losePoints": 3
+      }
+    },
+    {
+      "code": 71,
+      "id": "crs_rmslot_2_60",
+      "category": "curse",
+      "name": "Double Seat Lock",
+      "points": 4,
+      "count": 1,
+      "text": "Your maximum hand size is reduced by two for the next hour. If necessary, immediately discard card(s) of your choice (with no benefit) to comply with this limit.",
+      "effect": {
+        "type": "hand_slot_time",
+        "delta": -2,
+        "minutes": 60
+      }
+    },
+    {
+      "code": 72,
+      "id": "crs_rmslot_1_120",
+      "category": "curse",
+      "name": "Seat Lock 2h",
+      "points": 3,
+      "count": 1,
+      "text": "Your maximum hand size is reduced by one for the next two hours. If necessary, immediately discard a card of your choice (with no benefit) to comply with this limit.",
+      "effect": {
+        "type": "hand_slot_time",
+        "delta": -1,
+        "minutes": 120
+      }
+    },
+    {
+      "code": 73,
+      "id": "crs_blank_next",
+      "category": "curse",
+      "name": "Dead Ticket",
+      "points": 3,
+      "count": 1,
+      "text": "The next card you play has no effect. (Choose \"Discard\" on the website.)",
+      "effect": {
+        "type": "next_card_blank",
+        "charges": 1
+      }
+    },
+    {
+      "code": 74,
+      "id": "crs_even_45",
+      "category": "curse",
+      "name": "Even Routes Only",
+      "points": 7,
+      "count": 1,
+      "text": "You may only take even-numbered buses for the next 45 minutes. If there are no bus routes of both parities within 0.2 miles of you, this curse has no effect. If you are currently on a bus, this curse acts as if it were played when you disembark that bus.",
+      "effect": {
+        "type": "even_buses_only_time",
+        "minutes": 45
+      }
+    },
+    {
+      "code": 75,
+      "id": "crs_odd_45",
+      "category": "curse",
+      "name": "Odd Routes Only",
+      "points": 7,
+      "count": 1,
+      "text": "You may only take odd-numbered buses for the next 45 minutes. If there are no bus routes of both parities within 0.2 miles of you, this curse has no effect. If you are currently on a bus, this curse acts as if it were played when you disembark that bus.",
+      "effect": {
+        "type": "odd_buses_only_time",
+        "minutes": 45
+      }
+    },
+    {
+      "code": 76,
+      "id": "crs_less_1",
+      "category": "curse",
+      "name": "Missed Stop",
+      "points": 5,
+      "count": 1,
+      "text": "Reduce the number of cards you draw and the number of cards you keep by one for the next completed challenge.",
+      "effect": {
+        "type": "draw_pick_penalty_challenges",
+        "drawDelta": -1,
+        "pickDelta": -1,
+        "charges": 1
+      }
+    },
+    {
+      "code": 77,
+      "id": "crs_noplay_20",
+      "category": "curse",
+      "name": "Bus Freeze 20",
+      "points": 6,
+      "count": 1,
+      "text": "You may not play any cards for the next 20 minutes.",
+      "effect": {
+        "type": "no_play_time",
+        "minutes": 20
+      }
+    },
+    {
+      "code": 78,
+      "id": "crs_half_50",
+      "category": "curse",
+      "name": "Fare Purge 50%",
+      "points": 10,
+      "count": 1,
+      "text": "Discard half your hand (rounded down). Claim 50% of the cards' point value (rounded down). If you have no cards in your hand, nothing happens.",
+      "effect": {
+        "type": "discard_half_claim",
+        "percent": 50,
+        "roundMode": "floor"
+      }
+    },
+    {
+      "code": 79,
+      "id": "crs_book",
+      "category": "curse",
+      "name": "Reading Detour",
+      "points": 8,
+      "count": 1,
+      "text": "Before completing your next challenge, you must visit a bookstore or library. (The bookstore or library may be closed.)",
+      "effect": {
+        "type": "curse_task_before_challenge",
+        "charges": 1,
+        "task": "Visit a bookstore or library"
+      }
+    },
+    {
+      "code": 80,
+      "id": "crs_park",
+      "category": "curse",
+      "name": "Park Detour",
+      "points": 6,
+      "count": 1,
+      "text": "Before completing your next challenge, you must visit a park.",
+      "effect": {
+        "type": "curse_task_before_challenge",
+        "charges": 1,
+        "task": "Visit a park"
+      }
+    },
+    {
+      "code": 81,
+      "id": "crs_plates",
+      "category": "curse",
+      "name": "Plate Spotter",
+      "points": 6,
+      "count": 1,
+      "text": "Before completing your next challenge, find three cars with license plates from outside Michigan.",
+      "effect": {
+        "type": "curse_task_before_challenge",
+        "charges": 1,
+        "task": "Find 3 out-of-state license plates"
+      }
+    },
+    {
+      "code": 82,
+      "id": "crs_landmark",
+      "category": "curse",
+      "name": "Local Snapshot",
+      "points": 6,
+      "count": 1,
+      "text": "Before completing your next challenge, take a photo of a public clock, mural, or statue.",
+      "effect": {
+        "type": "curse_task_before_challenge",
+        "charges": 1,
+        "task": "Photo of a public clock, mural, or statue"
+      }
+    },
+    {
+      "code": 90,
+      "id": "blk_hlf_30",
+      "category": "roadblock",
+      "name": "Signal Delay 30",
+      "points": -4,
+      "count": 2,
+      "text": "Cards you redeem are worth half as many points for the next 30 minutes.",
+      "effect": {
+        "type": "point_mult_time",
+        "multiplier": 0.5,
+        "minutes": 30
+      }
+    },
+    {
+      "code": 91,
+      "id": "blk_hlf_60",
+      "category": "roadblock",
+      "name": "Signal Delay 60",
+      "points": -6,
+      "count": 1,
+      "text": "Cards you redeem are worth half as many points for the next 60 minutes.",
+      "effect": {
+        "type": "point_mult_time",
+        "multiplier": 0.5,
+        "minutes": 60
+      }
+    },
+    {
+      "code": 92,
+      "id": "blk_drnd_50",
+      "category": "roadblock",
+      "name": "Fare Drop 50%",
+      "points": -2,
+      "count": 2,
+      "text": "Discard a random card from your hand and claim 50% of its point value.",
+      "effect": {
+        "type": "discard_random_claim",
+        "percent": 50
+      }
+    },
+    {
+      "code": 93,
+      "id": "blk_noadd_30",
+      "category": "roadblock",
+      "name": "Full Bus 30",
+      "points": -4,
+      "count": 1,
+      "text": "After you choose which cards to keep from this draw, no cards may be added to your hand for the next 30 minutes.",
+      "effect": {
+        "type": "no_add_time",
+        "minutes": 30,
+        "deferUntilAfterDraw": true
+      }
+    },
+    {
+      "code": 94,
+      "id": "blk_half_75",
+      "category": "roadblock",
+      "name": "Detour Cut 75%",
+      "points": -4,
+      "count": 1,
+      "text": "Discard half your hand (rounded down). Claim 75% of the cards' point value (rounded down). If you have no cards in your hand, nothing happens.",
+      "effect": {
+        "type": "discard_half_claim",
+        "percent": 75,
+        "roundMode": "floor"
+      }
+    },
+    {
+      "code": 95,
+      "id": "blk_5stops",
+      "category": "roadblock",
+      "name": "Long Haul",
+      "points": -4,
+      "count": 1,
+      "text": "You must ride your next bus for at least five stops.",
+      "effect": {
+        "type": "bus_min_stops",
+        "charges": 1,
+        "stops": 5
+      }
+    }
+  ]
+}
