@@ -115,8 +115,36 @@
         </div>
       </section>
 
-      <!-- MENU: Manual points, incoming curse, save/load, appearance, deck JSON -->
+      <!-- MENU: Links, incoming curse, manual points, save/load, appearance, deck JSON -->
       <section class="view view-scroll" data-view="menu">
+        <!-- Quick Links (Google Maps & Google Sheet point entry) -->
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">Links</h2>
+          </div>
+          <div class="links-grid" style="margin-bottom:10px;">
+            <a id="map-link-btn" class="btn btn-secondary link-btn is-disabled" target="_blank" rel="noopener noreferrer" aria-disabled="true">Transit Map</a>
+            <a id="sheet-link-btn" class="btn btn-primary link-btn is-disabled" target="_blank" rel="noopener noreferrer" aria-disabled="true">Point Entry Sheet</a>
+          </div>
+          <details class="fold">
+            <summary>Edit Link URLs</summary>
+            <form id="links-form">
+              <div class="field">
+                <label for="map-url-input">Google Maps URL</label>
+                <input id="map-url-input" class="input" type="url" placeholder="https://maps.google.com/..." />
+              </div>
+              <div class="field">
+                <label for="sheet-url-input">Google Sheet URL (Point Entry)</label>
+                <input id="sheet-url-input" class="input" type="url" placeholder="https://docs.google.com/spreadsheets/..." />
+              </div>
+              <div class="row-wrap">
+                <button type="submit" class="btn btn-primary btn-sm">Save Links</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="reset-links-btn">Clear Overrides</button>
+              </div>
+            </form>
+          </details>
+        </div>
+
         <!-- Incoming Curse -->
         <div class="section-block" id="incoming-curse-section">
           <div class="section-head">

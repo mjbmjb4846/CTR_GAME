@@ -26,7 +26,8 @@ const HIST_ACTIONS = [
   "manual_pts",
   "challenge",
   "nullify",
-  "other"
+  "other",
+  "payoff"
 ];
 const HIST_ACTION_TO_CODE = Object.fromEntries(HIST_ACTIONS.map((a, i) => [a, i]));
 
@@ -364,7 +365,7 @@ export function decodeSaveState(codeString, cardMaps) {
         ts: anchorSec * 1000 - agoSec * 1000,
         action,
         cardId,
-        title: card ? card.name : (action === "manual_pts" ? "Manual Adjustment" : action === "challenge" ? "Challenge Completed" : "Event"),
+        title: card ? card.name : (action === "manual_pts" ? "Manual Adjustment" : action === "challenge" ? "Challenge Completed" : action === "payoff" ? "Paid Off Penalty" : "Event"),
         delta,
         note
       });

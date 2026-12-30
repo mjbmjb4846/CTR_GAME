@@ -1,13 +1,13 @@
 // Main application controller for CATA Roulette IV
-import { uid, clamp, roundPoints, fmtPoints, fmtSigned, fmtClock, shuffle, pickRandom, escapeHtml, copyText, showToast } from "./utils.js";
+import { uid, clamp, roundPoints, fmtPoints, fmtSigned, fmtClock, shuffle, pickRandom, escapeHtml, copyText, showToast, sanitizeHttpUrl } from "./utils.js";
 import { loadDeckConfig, saveCustomDeck, clearCustomDeck, buildCardMaps, buildShoePool, computeDeckStats } from "./config.js";
 import {
   pruneExpiredEffects, isNegativeEffect, createEffectRecord, getEffectiveHandLimit,
   getPointMultiplierInfo, consumePointCardCharges, getDrawPickModifiers,
   consumeChallengePenaltyCharges, isNoPlayActive, isNoAddActive, describeEffect,
-  formatEffectBadge, soonestTimerMs
+  formatEffectBadge, soonestTimerMs, getEffectPayoffCost
 } from "./effects.js";
-import { preloadCardTemplates, renderCardFrontSvg, renderCardBackSvg, getCategoryColor, formatDiscordMessage } from "./cards.js";
+import { preloadCardTemplates, renderCardFrontSvg, renderCardBackSvg, getCategoryColor, formatDiscordMessage, formatCardNumber } from "./cards.js";
 import { encodeSaveState, decodeSaveState } from "./savecode.js";
 import { createInitialState, loadState, saveState, loadPrefs, savePrefs } from "./storage.js";
 import { PeekCarousel } from "./ui-carousel.js";
@@ -153,7 +153,7 @@ function showDiscordModal(card, extraNote = "", extras = null) {
     sorted.forEach((c) => {
       const opt = document.createElement("option");
       opt.value = c.id;
-      opt.textContent = `[${app.deck.categories[c.category].shortLabel}] ${c.name} (${c.points} pts)`;
+      opt.textContent = `${formatCardNumber(c)} · [${app.deck.categories[c.category].shortLabel}] ${c.name} (${c.points} pts)`;
       sel.appendChild(opt);
     });
     hr.appendChild(sel);
@@ -282,7 +282,6 @@ function buildCardElement(card, { faceDown = false, statusText = "", statusClass
   if (shimmer) frame.classList.add("has-shimmer");
   frame.style.setProperty("--card-cat-color", catColor);
 
-
   const flip = document.createElement("div");
   flip.className = "card-flip";
 
@@ -305,9 +304,21 @@ function buildCardElement(card, { faceDown = false, statusText = "", statusClass
   const sheenEl = document.createElement("div");
   sheenEl.className = "card-sheen";
 
+  const selAuraEl = document.createElement("div");
+  selAuraEl.className = "card-selected-aura";
+  selAuraEl.setAttribute("aria-hidden", "true");
+  selAuraEl.innerHTML = `<svg viewBox="0 0 260 360" preserveAspectRatio="none"><rect class="sel-ring-base" x="3" y="3" width="254" height="354" rx="18" ry="18"/><rect class="sel-ring-mid" x="3" y="3" width="254" height="354" rx="18" ry="18"/><rect class="sel-ring-march" x="3" y="3" width="254" height="354" rx="18" ry="18"/></svg>`;
+
+  const selCheckEl = document.createElement("div");
+  selCheckEl.className = "card-selected-check";
+  selCheckEl.setAttribute("aria-hidden", "true");
+  selCheckEl.textContent = "✓";
+
   frame.appendChild(flip);
   frame.appendChild(sheenEl);
   frame.appendChild(shimmerEl);
+  frame.appendChild(selAuraEl);
+  frame.appendChild(selCheckEl);
 
   if (statusText) {
     const tag = document.createElement("div");
@@ -337,7 +348,7 @@ function enforceHandLimitIfOver() {
     items: app.state.hand.map((item) => {
       const c = app.cardMaps.byId.get(item.cardId);
       const cat = app.deck.categories[c.category];
-      return { key: item.instanceId, label: c.name, sub: cat.label, right: `${c.points} pts` };
+      return { key: item.instanceId, label: c.name, sub: `${formatCardNumber(c)} · ${cat.label}`, right: `${c.points} pts` };
     }),
     onConfirm: (keys) => {
       const dropSet = new Set(keys);
@@ -452,7 +463,7 @@ function applyImmediateEffect(card, sourceAction = "roadblock", afterDone = null
         confirmLabel: "Discard & Claim",
         items: app.state.hand.map((item) => {
           const c = app.cardMaps.byId.get(item.cardId);
-          return { key: item.instanceId, label: c.name, sub: app.deck.categories[c.category].label, right: `${c.points} pts` };
+          return { key: item.instanceId, label: c.name, sub: `${formatCardNumber(c)} · ${app.deck.categories[c.category].label}`, right: `${c.points} pts` };
         }),
         onConfirm: (keys) => {
           const dropIds = new Set(keys);
@@ -491,7 +502,7 @@ function applyImmediateEffect(card, sourceAction = "roadblock", afterDone = null
           return {
             key: item.instanceId,
             label: c.name,
-            sub: app.deck.categories[c.category].label,
+            sub: `${formatCardNumber(c)} · ${app.deck.categories[c.category].label}`,
             right: `+${fmtPoints(claimDiscardPercent([c], ef.percent))} pts`
           };
         }),
@@ -532,7 +543,7 @@ function applyImmediateEffect(card, sourceAction = "roadblock", afterDone = null
         confirmLabel: "Swap Card",
         items: app.state.hand.map((item) => {
           const c = app.cardMaps.byId.get(item.cardId);
-          return { key: item.instanceId, label: c.name, sub: app.deck.categories[c.category].label, right: `${c.points} pts` };
+          return { key: item.instanceId, label: c.name, sub: `${formatCardNumber(c)} · ${app.deck.categories[c.category].label}`, right: `${c.points} pts` };
         }),
         onConfirm: ([key]) => {
           const item = app.state.hand.find((h) => h.instanceId === key);
@@ -573,7 +584,7 @@ function redeemHandCard(index) {
   const mult = getPointMultiplierInfo(app.state, app.deck);
   const gained = roundPoints(card.points * mult.factor, app.deck.rules.roundPointsTo);
 
-  const removed = app.state.hand.splice(index, 1)[0];
+  app.state.hand.splice(index, 1);
   app.state.points = roundPoints(app.state.points + gained, app.deck.rules.roundPointsTo);
   const chargesUsed = consumePointCardCharges(app.state);
 
@@ -634,12 +645,16 @@ function playHandCard(index) {
       minSelect: 1,
       maxSelect: 1,
       confirmLabel: "Nullify",
-      items: negs.map((e) => ({
-        key: e.id,
-        label: e.name,
-        sub: describeEffect(e),
-        right: formatEffectBadge(e)
-      })),
+      items: negs.map((e) => {
+        const sc = app.cardMaps.byId.get(e.sourceCardId);
+        const num = sc ? `${formatCardNumber(sc)} · ` : "";
+        return {
+          key: e.id,
+          label: e.name,
+          sub: `${num}${describeEffect(e)}`,
+          right: formatEffectBadge(e)
+        };
+      }),
       onConfirm: ([effId]) => {
         const target = app.state.effects.find((e) => e.id === effId);
         app.state.effects = app.state.effects.filter((e) => e.id !== effId);
@@ -707,7 +722,7 @@ function playHandCard(index) {
         return {
           key: it.instanceId,
           label: c.name,
-          sub: app.deck.categories[c.category].label,
+          sub: `${formatCardNumber(c)} · ${app.deck.categories[c.category].label}`,
           right: `+${fmtPoints(claimDiscardPercent([c], ef.percent))} pts`
         };
       }),
@@ -744,7 +759,7 @@ function playHandCard(index) {
       confirmLabel: "Discard & Redraw",
       items: others.map((it) => {
         const c = app.cardMaps.byId.get(it.cardId);
-        return { key: it.instanceId, label: c.name, sub: app.deck.categories[c.category].label, right: `${c.points} pts` };
+        return { key: it.instanceId, label: c.name, sub: `${formatCardNumber(c)} · ${app.deck.categories[c.category].label}`, right: `${c.points} pts` };
       }),
       onConfirm: (keys) => {
         const dropSet = new Set(keys);
@@ -866,9 +881,15 @@ function updateDrawFooterAndStates() {
     if (!frame) return;
     const cat = app.deck.categories[d.card.category];
     const isInstantPts = cat.instantOnPick && d.card.effect?.type === "none";
+    const isBoost = cat.instantOnPick && !isInstantPts;
     const instantPtsVal = roundPoints(d.card.points * mult.factor, app.deck.rules.roundPointsTo);
 
     frame.classList.toggle("is-selected", d.selected);
+    if (d.selected) {
+      frame.dataset.selectedKind = isBoost ? "boost" : (isInstantPts ? "points" : "hand");
+    } else {
+      delete frame.dataset.selectedKind;
+    }
     frame.classList.toggle("is-roadblock-triggered", d.roadblockTriggered);
     const blocked = d.flipped && cat.entersHand && noAddNow && !d.selected;
     frame.classList.toggle("is-blocked", blocked);
@@ -888,9 +909,9 @@ function updateDrawFooterAndStates() {
     } else if (d.selected && isInstantPts) {
       tag.textContent = `Redeem +${fmtPoints(instantPtsVal)}`;
       tag.className = "card-status-tag is-pick";
-    } else if (d.selected && cat.instantOnPick) {
+    } else if (d.selected && isBoost) {
       tag.textContent = "Apply Boost";
-      tag.className = "card-status-tag is-boost";
+      tag.className = "card-status-tag is-boost-selected";
     } else if (d.selected) {
       tag.textContent = "Picked";
       tag.className = "card-status-tag is-pick";
@@ -903,9 +924,9 @@ function updateDrawFooterAndStates() {
     } else if (isInstantPts) {
       tag.textContent = `Tap to pick (+${fmtPoints(instantPtsVal)})`;
       tag.className = "card-status-tag";
-    } else if (cat.instantOnPick) {
+    } else if (isBoost) {
       tag.textContent = "Tap to pick (Boost)";
-      tag.className = "card-status-tag is-boost";
+      tag.className = "card-status-tag";
     } else {
       tag.textContent = "Tap to pick";
       tag.className = "card-status-tag";
@@ -929,7 +950,6 @@ function flipDrawCard(idx) {
       frame.classList.remove("is-flipping");
       frame.classList.add("is-static");
     }, 680);
-
   }
 
   const cat = app.deck.categories[d.card.category];
@@ -1228,6 +1248,57 @@ function renderFocusedCardActions(idx) {
   wrap.appendChild(discBtn);
 }
 
+function confirmPayOffEffect(effId) {
+  const eff = app.state.effects.find((e) => e.id === effId);
+  if (!eff || !isNegativeEffect(eff)) return;
+  const cost = getEffectPayoffCost(eff, app.cardMaps, app.deck);
+  const allowDebt = Boolean(app.deck.rules.allowPayoffNegativePoints);
+  if (!allowDebt && app.state.points < cost) {
+    showToast(`Need ${fmtPoints(cost)} pts to pay off (you have ${fmtPoints(app.state.points)})`, { danger: true });
+    return;
+  }
+
+  const afterPts = roundPoints(app.state.points - cost, app.deck.rules.roundPointsTo);
+  const body = document.createElement("div");
+  body.innerHTML = `
+    <p style="margin:0 0 8px;">Remove <strong>${escapeHtml(eff.name)}</strong> immediately for <strong style="color:var(--danger);">${fmtPoints(cost)} pts</strong>?</p>
+    <div class="code-meta">Points: ${fmtPoints(app.state.points)} → ${fmtPoints(afterPts)}</div>
+  `;
+
+  openModal({
+    title: "Pay Off Penalty",
+    bodyEl: body,
+    actions: [
+      { label: "Cancel", cls: "btn-ghost", onClick: (close) => close() },
+      {
+        label: `Pay −${fmtPoints(cost)} pts`,
+        cls: "btn-danger",
+        onClick: (close) => {
+          close();
+          const stillThere = app.state.effects.find((e) => e.id === effId);
+          if (!stillThere) {
+            showToast("Effect already ended");
+            renderAll();
+            return;
+          }
+          const srcCard = app.cardMaps.byId.get(stillThere.sourceCardId) || null;
+          app.state.effects = app.state.effects.filter((e) => e.id !== effId);
+          app.state.points = roundPoints(app.state.points - cost, app.deck.rules.roundPointsTo);
+          addHistory("payoff", {
+            card: srcCard,
+            title: srcCard ? srcCard.name : stillThere.name,
+            delta: -cost,
+            note: `Paid off active effect (${fmtPoints(cost)} pts)`,
+            forceNote: true
+          });
+          commitState();
+          showToast(`Paid off ${stillThere.name} (−${fmtPoints(cost)} pts)`);
+        }
+      }
+    ]
+  });
+}
+
 function renderEffectsView() {
   const mult = getPointMultiplierInfo(app.state, app.deck);
   const limit = getEffectiveHandLimit(app.state, app.deck);
@@ -1243,21 +1314,58 @@ function renderEffectsView() {
     return;
   }
 
+  const allowDebt = Boolean(app.deck.rules.allowPayoffNegativePoints);
+
   app.state.effects.forEach((eff) => {
     const bad = isNegativeEffect(eff);
+    const srcCard = app.cardMaps.byId.get(eff.sourceCardId);
+    const numTxt = srcCard ? `${formatCardNumber(srcCard)} · ` : "";
     const row = document.createElement("div");
     row.className = "effect-row";
-    row.innerHTML = `
-      <div class="effect-info">
-        <div class="effect-name">
-          <span class="effect-tag ${bad ? "is-bad" : "is-good"}">${bad ? "Debuff" : "Buff"}</span>
-          <span>${escapeHtml(eff.name)}</span>
-        </div>
-        <div class="effect-desc">${escapeHtml(describeEffect(eff, now))}</div>
+
+    const info = document.createElement("div");
+    info.className = "effect-info";
+    info.innerHTML = `
+      <div class="effect-name">
+        <span class="effect-tag ${bad ? "is-bad" : "is-good"}">${bad ? "Debuff" : "Buff"}</span>
+        <span>${escapeHtml(eff.name)}</span>
       </div>
-      <div class="effect-timer">${escapeHtml(formatEffectBadge(eff, now))}</div>
+      <div class="effect-desc">${escapeHtml(numTxt + describeEffect(eff, now))}</div>
     `;
+
+    const right = document.createElement("div");
+    right.className = "effect-right";
+
+    const timer = document.createElement("div");
+    timer.className = "effect-timer";
+    timer.dataset.effectId = eff.id;
+    timer.textContent = formatEffectBadge(eff, now);
+    right.appendChild(timer);
+
+    if (bad) {
+      const cost = getEffectPayoffCost(eff, app.cardMaps, app.deck);
+      const canAfford = allowDebt || app.state.points >= cost;
+      const payBtn = document.createElement("button");
+      payBtn.type = "button";
+      payBtn.className = "btn-payoff";
+      payBtn.disabled = !canAfford;
+      payBtn.textContent = `Pay Off (${fmtPoints(cost)})`;
+      payBtn.title = canAfford ? `Remove immediately for ${fmtPoints(cost)} pts` : `Need ${fmtPoints(cost)} pts (have ${fmtPoints(app.state.points)})`;
+      payBtn.addEventListener("click", () => confirmPayOffEffect(eff.id));
+      right.appendChild(payBtn);
+    }
+
+    row.appendChild(info);
+    row.appendChild(right);
     list.appendChild(row);
+  });
+}
+
+function tickEffectTimersInPlace() {
+  const now = Date.now();
+  document.querySelectorAll("#effects-list .effect-timer[data-effect-id]").forEach((el) => {
+    const eff = app.state.effects.find((e) => e.id === el.dataset.effectId);
+    if (eff) el.textContent = formatEffectBadge(eff, now);
   });
 }
 
@@ -1268,7 +1376,7 @@ function renderHistoryView() {
   const rows = app.state.history.filter((h) => {
     if (filter === "all") return true;
     if (filter === "manual") return h.action === "manual_pts" || h.action === "challenge";
-    if (filter === "penalties") return h.action === "roadblock" || h.action === "curse_in";
+    if (filter === "penalties") return h.action === "roadblock" || h.action === "curse_in" || h.action === "payoff";
     if (filter === "cards") return ["redeem", "play", "boost", "discard", "pick"].includes(h.action);
     return true;
   });
@@ -1282,7 +1390,7 @@ function renderHistoryView() {
     draw: "Draw", pick: "Picked", redeem: "Redeemed", play: "Played",
     discard: "Discarded", roadblock: "Roadblock", boost: "Boost",
     curse_in: "Curse Applied", manual_pts: "Manual Points",
-    challenge: "Challenge", nullify: "Nullify", other: "Event"
+    challenge: "Challenge", nullify: "Nullify", payoff: "Paid Off", other: "Event"
   };
 
   rows.forEach((h) => {
@@ -1290,10 +1398,12 @@ function renderHistoryView() {
     el.className = "history-row";
     const deltaCls = h.delta > 0 ? "pos" : h.delta < 0 ? "neg" : "zero";
     const deltaStr = h.delta !== 0 ? `${fmtSigned(h.delta)} pts` : "—";
+    const hCard = h.cardId ? app.cardMaps.byId.get(h.cardId) : null;
+    const hNum = hCard ? ` · ${formatCardNumber(hCard)}` : "";
     el.innerHTML = `
       <div class="history-main">${escapeHtml(h.title)}</div>
       <div class="history-delta ${deltaCls}">${escapeHtml(deltaStr)}</div>
-      <div class="history-meta">${escapeHtml(fmtClock(h.ts))} · ${escapeHtml(labelMap[h.action] || h.action)}${h.note ? ` · ${escapeHtml(h.note)}` : ""}</div>
+      <div class="history-meta">${escapeHtml(fmtClock(h.ts))}${escapeHtml(hNum)} · ${escapeHtml(labelMap[h.action] || h.action)}${h.note ? ` · ${escapeHtml(h.note)}` : ""}</div>
     `;
     list.appendChild(el);
   });
@@ -1307,7 +1417,7 @@ function renderMenuDeckTools() {
     .forEach((c) => {
       const opt = document.createElement("option");
       opt.value = c.id;
-      opt.textContent = `${c.name} — ${c.text}`;
+      opt.textContent = `${formatCardNumber(c)} · ${c.name} — ${c.text}`;
       curseSel.appendChild(opt);
     });
 
@@ -1319,7 +1429,7 @@ function renderMenuDeckTools() {
     .forEach((c) => {
       const opt = document.createElement("option");
       opt.value = c.id;
-      opt.textContent = `[${app.deck.categories[c.category].shortLabel}] ${c.name} (${c.points} pts)`;
+      opt.textContent = `${formatCardNumber(c)} · [${app.deck.categories[c.category].shortLabel}] ${c.name} (${c.points} pts)`;
       adminSel.appendChild(opt);
     });
 
@@ -1341,6 +1451,39 @@ function renderMenuDeckTools() {
     `;
     tbody.appendChild(tr);
   });
+}
+
+function renderQuickLinks() {
+  const linksCfg = app.deck?.links || {};
+  const mapUrl = sanitizeHttpUrl(app.prefs.mapUrl || linksCfg.mapUrl || "");
+  const sheetUrl = sanitizeHttpUrl(app.prefs.sheetUrl || linksCfg.sheetUrl || "");
+
+  const mapBtn = $("#map-link-btn");
+  mapBtn.textContent = linksCfg.mapLabel || "Transit Map";
+  if (mapUrl) {
+    mapBtn.href = mapUrl;
+    mapBtn.classList.remove("is-disabled");
+    mapBtn.removeAttribute("aria-disabled");
+  } else {
+    mapBtn.removeAttribute("href");
+    mapBtn.classList.add("is-disabled");
+    mapBtn.setAttribute("aria-disabled", "true");
+  }
+
+  const sheetBtn = $("#sheet-link-btn");
+  sheetBtn.textContent = linksCfg.sheetLabel || "Point Entry Sheet";
+  if (sheetUrl) {
+    sheetBtn.href = sheetUrl;
+    sheetBtn.classList.remove("is-disabled");
+    sheetBtn.removeAttribute("aria-disabled");
+  } else {
+    sheetBtn.removeAttribute("href");
+    sheetBtn.classList.add("is-disabled");
+    sheetBtn.setAttribute("aria-disabled", "true");
+  }
+
+  $("#map-url-input").value = app.prefs.mapUrl || "";
+  $("#sheet-url-input").value = app.prefs.sheetUrl || "";
 }
 
 function renderAll() {
@@ -1420,6 +1563,36 @@ function bindEvents() {
   $("#open-curse-menu-btn").addEventListener("click", () => {
     switchView("menu");
     $("#incoming-curse-section").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  // Quick Links form (Google Maps & Google Sheet URLs)
+  $("#links-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const rawMap = $("#map-url-input").value.trim();
+    const rawSheet = $("#sheet-url-input").value.trim();
+    const cleanMap = rawMap ? sanitizeHttpUrl(rawMap) : "";
+    const cleanSheet = rawSheet ? sanitizeHttpUrl(rawSheet) : "";
+    if (rawMap && !cleanMap) {
+      showToast("Enter a valid http(s) Google Maps URL", { danger: true });
+      return;
+    }
+    if (rawSheet && !cleanSheet) {
+      showToast("Enter a valid http(s) Google Sheet URL", { danger: true });
+      return;
+    }
+    app.prefs.mapUrl = cleanMap;
+    app.prefs.sheetUrl = cleanSheet;
+    savePrefs(app.prefs);
+    renderQuickLinks();
+    showToast("Links saved");
+  });
+
+  $("#reset-links-btn").addEventListener("click", () => {
+    app.prefs.mapUrl = "";
+    app.prefs.sheetUrl = "";
+    savePrefs(app.prefs);
+    renderQuickLinks();
+    showToast("Cleared custom link overrides");
   });
 
   // Incoming Curse apply
@@ -1540,6 +1713,7 @@ function bindEvents() {
       app.state.shoe = shuffle(buildShoePool(parsed));
       await preloadCardTemplates(parsed);
       renderMenuDeckTools();
+      renderQuickLinks();
       commitState();
       showToast(`Loaded custom deck: ${parsed.meta.name}`);
     } catch (err) {
@@ -1568,6 +1742,7 @@ function bindEvents() {
     app.state.shoe = shuffle(buildShoePool(deck));
     await preloadCardTemplates(deck);
     renderMenuDeckTools();
+    renderQuickLinks();
     commitState();
     showToast("Reverted to data/deck.json");
   });
@@ -1644,7 +1819,7 @@ function startTicker() {
     }
     if (app.state.effects.some((e) => e.expiresAt != null)) {
       renderTopStrip();
-      if (app.activeView === "effects") renderEffectsView();
+      if (app.activeView === "effects") tickEffectTimersInPlace();
     }
   }, 1000);
 }
@@ -1687,6 +1862,7 @@ async function init() {
 
   bindEvents();
   renderMenuDeckTools();
+  renderQuickLinks();
   renderAll();
   startTicker();
 }

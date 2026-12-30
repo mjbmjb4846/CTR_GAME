@@ -6,15 +6,17 @@ const FALLBACK_FRONT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
   <path id="card-accent" d="M 18 8 H 232 A 10 10 0 0 1 242 18 V 60 H 8 V 18 A 10 10 0 0 1 18 8 Z" fill="#D95D1E"/>
   <line id="card-divider" x1="20" y1="294" x2="230" y2="294" stroke="#DDD4E4" stroke-width="1.2"/>
   <rect id="card-points-box" x="182" y="15" width="48" height="38" rx="7" fill="#FFFFFF" fill-opacity="0.96"/>
+  <rect id="card-number-box" x="189" y="305" width="41" height="19" rx="4.5" fill="#EDE7F0"/>
   <circle id="card-emblem-bg" cx="125" cy="116" r="24" fill="#EFEAF6" stroke="#D9D0E3" stroke-width="1.5"/>
   <g id="card-icon-slot" transform="translate(125,116)"></g>
-  <text id="card-category" x="20" y="40" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="13" font-weight="700" letter-spacing="1.4" text-anchor="start">CATEGORY</text>
-  <text id="card-points" x="206" y="36" fill="#1E1428" font-family="ui-monospace,monospace" font-size="17" font-weight="800" text-anchor="middle">5</text>
-  <text id="card-points-label" x="206" y="48" fill="#5B3788" font-family="system-ui,sans-serif" font-size="7" font-weight="700" letter-spacing="1" text-anchor="middle">PTS</text>
-  <text id="card-badge" x="125" y="80" fill="#5B3788" font-family="system-ui,sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.2" text-anchor="middle">BADGE</text>
-  <text id="card-title" data-max-chars="16" data-line-height="1.15" x="125" y="168" fill="#1E1428" font-family="system-ui,sans-serif" font-size="18.5" font-weight="800" text-anchor="middle">Title</text>
-  <text id="card-effect" data-max-chars="25" data-line-height="1.35" x="125" y="212" fill="#3A2F46" font-family="system-ui,sans-serif" font-size="11.5" font-weight="500" text-anchor="middle">Effect</text>
-  <text id="card-footer" data-max-chars="32" x="125" y="317" fill="#6A5D77" font-family="system-ui,sans-serif" font-size="8.5" font-weight="600" text-anchor="middle">Footer</text>
+  <text id="card-category" x="20" y="40" fill="#FFFFFF" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="1.4" text-anchor="start">CATEGORY</text>
+  <text id="card-points" x="206" y="36" fill="#1E1428" font-family="Consolas,Menlo,monospace" font-size="17" font-weight="800" text-anchor="middle">5</text>
+  <text id="card-points-label" x="206" y="48" fill="#5B3788" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="7" font-weight="700" letter-spacing="1" text-anchor="middle">PTS</text>
+  <text id="card-badge" x="125" y="80" fill="#5B3788" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.2" text-anchor="middle">BADGE</text>
+  <text id="card-title" data-max-chars="16" data-line-height="1.15" x="125" y="168" fill="#1E1428" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18.5" font-weight="800" text-anchor="middle">Title</text>
+  <text id="card-effect" data-max-chars="25" data-line-height="1.35" x="125" y="212" fill="#3A2F46" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11.5" font-weight="500" text-anchor="middle">Effect</text>
+  <text id="card-footer" data-max-chars="28" x="20" y="317.5" fill="#6A5D77" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="7.8" font-weight="600" text-anchor="start">Footer</text>
+  <text id="card-number" x="209.5" y="317.5" fill="#8B7E98" font-family="Consolas,Menlo,monospace" font-size="8.5" font-weight="700" text-anchor="middle">#004</text>
 </svg>`;
 
 const FALLBACK_BACK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350" width="250" height="350">
@@ -41,6 +43,14 @@ const templateCache = {
 };
 
 let renderCounter = 0;
+
+export function formatCardNumber(card) {
+  if (!card) return "";
+  const raw = card.number ?? card.code;
+  if (raw === undefined || raw === null || raw === "") return "";
+  const s = String(raw);
+  return /^\d+$/.test(s) ? `#${s.padStart(3, "0")}` : `#${s}`;
+}
 
 export async function preloadCardTemplates(deck) {
   try {
@@ -126,7 +136,6 @@ function setSvgText(svgEl, id, value, options = {}) {
   const text = String(value ?? "");
 
   if (!maxChars || text.length <= maxChars) {
-    // Preserve simple text styling cleanly while removing stale Inkscape tspans
     const x = el.getAttribute("x") ?? el.querySelector("tspan")?.getAttribute("x") ?? "125";
     while (el.firstChild) el.removeChild(el.firstChild);
     const tspan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
@@ -161,12 +170,13 @@ export function getCategoryColor(catCfg, isDark) {
 export function renderCardFrontSvg(card, deck, isDark = false) {
   const cat = deck.categories[card.category] || { label: card.category, badge: "", footer: "" };
   const color = getCategoryColor(cat, isDark);
+  const cardNum = formatCardNumber(card);
   const raw = templateCache.byCategory.get(card.category) || templateCache.front || FALLBACK_FRONT_SVG;
 
   const doc = new DOMParser().parseFromString(raw, "image/svg+xml");
   const svg = doc.documentElement;
   svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", `${cat.label} card: ${card.name}, ${card.points} points. ${card.text}`);
+  svg.setAttribute("aria-label", `${cardNum ? cardNum + " " : ""}${cat.label} card: ${card.name}, ${card.points} points. ${card.text}`);
   svg.removeAttribute("width");
   svg.removeAttribute("height");
 
@@ -191,12 +201,16 @@ export function renderCardFrontSvg(card, deck, isDark = false) {
     }
     const ptsBox = svg.querySelector("#card-points-box");
     if (ptsBox) ptsBox.setAttribute("fill", "#1A1224");
+    const numBox = svg.querySelector("#card-number-box");
+    if (numBox) numBox.setAttribute("fill", "#2C223B");
     const titleEl = svg.querySelector("#card-title");
     if (titleEl) titleEl.setAttribute("fill", "#F4EFFA");
     const effEl = svg.querySelector("#card-effect");
     if (effEl) effEl.setAttribute("fill", "#CFC4DE");
     const footEl = svg.querySelector("#card-footer");
     if (footEl) footEl.setAttribute("fill", "#9F91B2");
+    const numEl = svg.querySelector("#card-number");
+    if (numEl) numEl.setAttribute("fill", "#85769C");
     const badgeEl = svg.querySelector("#card-badge");
     if (badgeEl) badgeEl.setAttribute("fill", color);
     const ptsEl = svg.querySelector("#card-points");
@@ -214,6 +228,7 @@ export function renderCardFrontSvg(card, deck, isDark = false) {
   setSvgText(svg, "card-title", card.name);
   setSvgText(svg, "card-effect", card.text);
   setSvgText(svg, "card-footer", card.footer || cat.footer || "");
+  setSvgText(svg, "card-number", cardNum);
 
   // Inject subtle geometric emblem only when slot exists and is empty
   const slot = svg.querySelector("#card-icon-slot");
@@ -239,13 +254,13 @@ export function renderCardBackSvg() {
 
 export function formatDiscordMessage(card, deck, extraNote = "") {
   const cat = deck.categories[card.category] || { label: card.category };
-  const lines = [
-    `**[${cat.label.toUpperCase()}] ${card.name}** (${card.points} pts)`,
-    card.text
-  ];
+  const num = formatCardNumber(card);
+  const header = num
+    ? `**${num} · [${cat.label.toUpperCase()}] ${card.name}** (${card.points} pts)`
+    : `**[${cat.label.toUpperCase()}] ${card.name}** (${card.points} pts)`;
+  const lines = [header, card.text];
   if (extraNote) {
     lines.push(`> ${extraNote}`);
   }
-  lines.push(`_CATA Roulette IV_`);
   return lines.join("\n");
 }

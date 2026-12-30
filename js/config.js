@@ -15,7 +15,10 @@ export const DEFAULT_RULES = {
   allowDrawWithEmptyHand: true,
   saveCodeDefaultIncludeHistory: true,
   maxHistoryInSaveCode: 64,
-  useCategorySvgTemplates: false
+  useCategorySvgTemplates: false,
+  cursePayoffMultiplier: 5,
+  cursePayoffMinCost: 25,
+  allowPayoffNegativePoints: false
 };
 
 export function validateDeck(raw) {
@@ -61,6 +64,13 @@ export function validateDeck(raw) {
     schemaVersion: raw.schemaVersion ?? 1,
     meta: raw.meta ?? { name: "Custom Deck", deckId: "custom" },
     rules: { ...DEFAULT_RULES, ...(raw.rules || {}) },
+    links: {
+      mapLabel: "Transit Map",
+      mapUrl: "",
+      sheetLabel: "Point Entry Sheet",
+      sheetUrl: "",
+      ...(raw.links || {})
+    },
     categories: raw.categories,
     cards: raw.cards
   };

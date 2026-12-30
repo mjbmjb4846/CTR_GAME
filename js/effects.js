@@ -1,5 +1,5 @@
 // Persistent active-effect engine (timers, charges, multipliers, hand limits, draw/pick modifiers)
-import { uid, fmtPoints, fmtDuration } from "./utils.js";
+import { uid, fmtPoints, fmtDuration, roundPoints } from "./utils.js";
 
 // Numeric effect codes for compact binary save codes (0..255)
 export const EFFECT_TYPE_CODES = {
@@ -245,4 +245,17 @@ export function soonestTimerMs(state, now = Date.now()) {
     }
   }
   return Number.isFinite(min) ? min : null;
+}
+
+export function getEffectPayoffCost(eff, cardMaps, deck) {
+  const card = cardMaps?.byId?.get(eff?.sourceCardId);
+  if (Number.isFinite(card?.payoffCost)) {
+    return Math.max(0, card.payoffCost);
+  }
+  const rules = deck?.rules || {};
+  const mult = Number.isFinite(rules.cursePayoffMultiplier) ? rules.cursePayoffMultiplier : 5;
+  const minCost = Number.isFinite(rules.cursePayoffMinCost) ? rules.cursePayoffMinCost : 25;
+  const step = rules.roundPointsTo ?? 0.25;
+  const basePts = Number.isFinite(card?.points) ? card.points : 5;
+  return Math.max(minCost, roundPoints(basePts * mult, step));
 }

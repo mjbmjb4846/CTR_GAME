@@ -58,6 +58,15 @@
        rx="7"
        fill="#FFFFFF"
        fill-opacity="0.96" />
+    <!-- Subtle tonal chip sitting slightly offset on top of base card color -->
+    <rect
+       id="card-number-box"
+       x="189"
+       y="305"
+       width="41"
+       height="19"
+       rx="4.5"
+       fill="#EDE7F0" />
   </g>
 
   <g inkscape:label="Emblem" inkscape:groupmode="layer" id="layer-art">
@@ -71,7 +80,7 @@
        x="20"
        y="40"
        fill="#FFFFFF"
-       font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+       font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
        font-size="13"
        font-weight="700"
        letter-spacing="1.4"
@@ -82,7 +91,7 @@
        x="206"
        y="36"
        fill="#1E1428"
-       font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+       font-family="Consolas, Menlo, Monaco, 'Liberation Mono', monospace"
        font-size="17"
        font-weight="800"
        text-anchor="middle">5</text>
@@ -92,7 +101,7 @@
        x="206"
        y="48"
        fill="#5B3788"
-       font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+       font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
        font-size="7"
        font-weight="700"
        letter-spacing="1"
@@ -103,7 +112,7 @@
        x="125"
        y="80"
        fill="#5B3788"
-       font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+       font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
        font-size="8.5"
        font-weight="700"
        letter-spacing="1.2"
@@ -116,7 +125,7 @@
        x="125"
        y="168"
        fill="#1E1428"
-       font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+       font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
        font-size="18.5"
        font-weight="800"
        text-anchor="middle"><tspan x="125" dy="0">Card Title</tspan></text>
@@ -128,21 +137,32 @@
        x="125"
        y="212"
        fill="#3A2F46"
-       font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+       font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
        font-size="11.5"
        font-weight="500"
        text-anchor="middle"><tspan x="125" dy="0">Effect description text</tspan><tspan x="125" dy="15.5">wraps automatically here.</tspan></text>
 
     <text
        id="card-footer"
-       data-max-chars="32"
-       x="125"
-       y="317"
+       data-max-chars="28"
+       x="20"
+       y="317.5"
        fill="#6A5D77"
-       font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-       font-size="8.5"
+       font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+       font-size="7.8"
        font-weight="600"
+       letter-spacing="0.2"
+       text-anchor="start">Footer rule note</text>
+
+    <text
+       id="card-number"
+       x="209.5"
+       y="317.5"
+       fill="#8B7E98"
+       font-family="Consolas, Menlo, Monaco, 'Liberation Mono', monospace"
+       font-size="8.5"
+       font-weight="700"
        letter-spacing="0.4"
-       text-anchor="middle">Footer rule note</text>
+       text-anchor="middle">#004</text>
   </g>
 </svg>

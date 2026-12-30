@@ -42,7 +42,7 @@ export class PeekCarousel {
   }
 
   _bindEvents() {
-        this.track.addEventListener("scroll", () => {
+    this.track.addEventListener("scroll", () => {
       if (this._raf) return;
       this._raf = requestAnimationFrame(() => {
         this._raf = null;

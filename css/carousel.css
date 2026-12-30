@@ -1,4 +1,4 @@
-/* Peek carousel, 3D portrait card flip, and animated edge shimmer */
+/* Peek carousel, 3D portrait card flip, orbiting reveal shimmer, and distinct selected-card aura */
 .carousel-wrap {
   position: relative;
   width: 100%;
@@ -19,8 +19,8 @@
   scroll-behavior: smooth;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  /* Padding centers a card width while allowing adjacent cards to peek from behind */
-  padding: 16px calc(50% - var(--card-w, 236px) / 2);
+  /* Extra vertical breathing room so selected lift, checkmark badge, and glow never clip */
+  padding: 24px calc(50% - var(--card-w, 236px) / 2);
   gap: 0;
   cursor: grab;
   flex: 1;
@@ -81,6 +81,7 @@
   z-index: 10;
 }
 
+/* Remove transform/opacity layer when centered so inline SVG text stays razor-sharp */
 .carousel-slide.is-settled {
   transform: none;
   opacity: 1;
@@ -145,6 +146,18 @@
   perspective: 1100px;
   position: relative;
   border-radius: 15px;
+  --sel-main: #ff8c26;
+  --sel-edge: #c94e0c;
+  --sel-dash: #fff5c2;
+  --sel-glow: rgba(255, 138, 36, 0.58);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-frame[data-selected-kind="boost"] {
+  --sel-main: #9353f0;
+  --sel-edge: #5d28b5;
+  --sel-dash: #f2e8ff;
+  --sel-glow: rgba(152, 92, 245, 0.62);
 }
 
 .card-flip {
@@ -201,7 +214,7 @@
   display: none;
 }
 
-/* Animated edge shimmer ring (orange <-> purple <-> category accent) */
+/* Orbiting edge shimmer ring — strictly for flipped/flipping UNSELECTED cards */
 .card-shimmer {
   position: absolute;
   inset: -2px;
@@ -209,7 +222,7 @@
   padding: 2.5px;
   pointer-events: none;
   opacity: 0;
-  z-index: 15;
+  z-index: 14;
   background: conic-gradient(
     from var(--shimmer-angle, 0deg),
     transparent 0deg,
@@ -224,19 +237,99 @@
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.24s ease;
 }
 
-.card-frame.has-shimmer .card-shimmer,
-.card-frame.is-selected .card-shimmer,
-.card-frame.is-flipping .card-shimmer {
+.card-frame.has-shimmer:not(.is-selected) .card-shimmer,
+.card-frame.is-flipping:not(.is-selected) .card-shimmer {
   opacity: 1;
-  animation: shimmerSpin 2.6s linear infinite;
+  animation: shimmerSpin 2.8s linear infinite;
 }
 
+/* Distinct SELECTED card aura: integer lift + pulsing bloom halo + dual marching-dash border + checkmark */
 .card-frame.is-selected {
-  outline: 3px solid var(--orange);
-  outline-offset: 2px;
+  transform: translateY(-7px);
+}
+
+.card-frame.is-selected .card-shimmer {
+  opacity: 0;
+  animation: none;
+}
+
+.card-selected-aura {
+  position: absolute;
+  inset: -5px;
+  border-radius: 19px;
+  pointer-events: none;
+  z-index: 16;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.card-selected-aura svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.card-selected-aura .sel-ring-base {
+  fill: none;
+  stroke: var(--sel-edge);
+  stroke-width: 5.5;
+}
+
+.card-selected-aura .sel-ring-mid {
+  fill: none;
+  stroke: var(--sel-main);
+  stroke-width: 3.5;
+}
+
+.card-selected-aura .sel-ring-march {
+  fill: none;
+  stroke: var(--sel-dash);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 16 14;
+}
+
+.card-frame.is-selected .card-selected-aura {
+  opacity: 1;
+  animation: selectedPulse 1.5s ease-in-out infinite;
+}
+
+.card-frame.is-selected .card-selected-aura .sel-ring-march {
+  animation: selectedMarch 1.15s linear infinite;
+}
+
+/* Crisp corner checkmark badge when selected */
+.card-selected-check {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sel-main);
+  color: #ffffff;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), 0 0 12px var(--sel-glow);
+  font-size: 0.92rem;
+  font-weight: 900;
+  line-height: 1;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-frame.is-selected .card-selected-check {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .card-frame.is-roadblock-triggered {
@@ -281,12 +374,25 @@
   to { --shimmer-angle: 360deg; }
 }
 
+@keyframes selectedMarch {
+  to { stroke-dashoffset: -60; }
+}
+
+@keyframes selectedPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 1px var(--sel-main), 0 0 14px 2px var(--sel-glow);
+  }
+  50% {
+    box-shadow: 0 0 0 2.5px var(--sel-main), 0 0 26px 7px var(--sel-glow), 0 0 42px 10px rgba(255, 255, 255, 0.14);
+  }
+}
+
 @keyframes sheenSweep {
   0%   { transform: translateX(-110%); opacity: 0.9; }
   100% { transform: translateX(115%); opacity: 0; }
 }
 
-/* Subtle overlay status pills on Draw / Hand cards */
+/* Overlay status pills on Draw cards */
 .card-status-tag {
   position: absolute;
   bottom: 10px;
@@ -294,23 +400,45 @@
   transform: translateX(-50%);
   z-index: 18;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.67rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: #1f1429;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #22182d;
+  color: #f3edf8;
+  border: 1px solid rgba(255, 255, 255, 0.24);
   white-space: nowrap;
   pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
 }
 
-.card-status-tag.is-pick { background: var(--orange); color: #190f20; border-color: #fff; }
-.card-status-tag.is-roadblock { background: var(--danger); color: #fff; border-color: #fff; }
-.card-status-tag.is-boost { background: var(--purple); color: #fff; border-color: #fff; }
-.card-status-tag.is-tap { background: rgba(25, 15, 34, 0.85); color: #f7c59f; border-color: var(--orange); }
+.card-status-tag.is-pick {
+  background: #ff8c26;
+  color: #180d1e;
+  border-color: #fff6d9;
+  box-shadow: 0 2px 10px rgba(255, 138, 36, 0.55);
+}
+
+.card-status-tag.is-boost-selected {
+  background: #7f3fe3;
+  color: #ffffff;
+  border-color: #f2e8ff;
+  box-shadow: 0 2px 10px rgba(147, 83, 240, 0.6);
+}
+
+.card-status-tag.is-roadblock {
+  background: var(--danger);
+  color: #ffffff;
+  border-color: #ffd9d4;
+}
+
+.card-status-tag.is-tap {
+  background: rgba(25, 15, 34, 0.88);
+  color: #f7c59f;
+  border-color: var(--orange);
+}
 
 /* Empty Hand placeholder matching exact playing card ratio */
 .empty-card-slot {
@@ -334,17 +462,19 @@
 
 /* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
-  .card-flip { transition: none; }
-  .card-frame.has-shimmer .card-shimmer,
-  .card-frame.is-selected .card-shimmer,
-  .card-frame.is-flipping .card-shimmer { animation: none; opacity: 0.65; }
+  .card-flip, .card-frame { transition: none; }
+  .card-frame.has-shimmer:not(.is-selected) .card-shimmer,
+  .card-frame.is-flipping:not(.is-selected) .card-shimmer { animation: none; opacity: 0.65; }
+  .card-frame.is-selected .card-selected-aura { animation: none; box-shadow: 0 0 0 2px var(--sel-main), 0 0 18px 3px var(--sel-glow); }
+  .card-frame.is-selected .card-selected-aura .sel-ring-march { animation: none; }
   .card-frame.just-revealed .card-sheen { animation: none; display: none; }
   .carousel-track { scroll-behavior: auto; }
 }
 
-body.reduce-motion .card-flip { transition: none; }
-body.reduce-motion .card-frame.has-shimmer .card-shimmer,
-body.reduce-motion .card-frame.is-selected .card-shimmer,
-body.reduce-motion .card-frame.is-flipping .card-shimmer { animation: none; opacity: 0.65; }
+body.reduce-motion .card-flip, body.reduce-motion .card-frame { transition: none; }
+body.reduce-motion .card-frame.has-shimmer:not(.is-selected) .card-shimmer,
+body.reduce-motion .card-frame.is-flipping:not(.is-selected) .card-shimmer { animation: none; opacity: 0.65; }
+body.reduce-motion .card-frame.is-selected .card-selected-aura { animation: none; box-shadow: 0 0 0 2px var(--sel-main), 0 0 18px 3px var(--sel-glow); }
+body.reduce-motion .card-frame.is-selected .card-selected-aura .sel-ring-march { animation: none; }
 body.reduce-motion .card-frame.just-revealed .card-sheen { animation: none; display: none; }
 body.reduce-motion .carousel-track { scroll-behavior: auto; }

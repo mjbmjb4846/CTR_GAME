@@ -1070,3 +1070,62 @@ html[data-theme="dark"] .toast {
 .hidden {
   display: none !important;
 }
+
+/* Effect payoff controls & Menu quick links */
+.effect-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-payoff {
+  min-height: 29px;
+  padding: 0 9px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  font-weight: 800;
+  border-radius: 6px;
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  white-space: nowrap;
+}
+
+.btn-payoff:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.btn-payoff:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.links-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.link-btn {
+  text-decoration: none;
+  min-height: 44px;
+  padding: 0 10px;
+}
+
+.link-btn.is-disabled {
+  opacity: 0.48;
+  pointer-events: none;
+  background: var(--surface-muted);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.card-num-inline {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}

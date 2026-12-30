@@ -16,7 +16,10 @@
     "roadblockAutoDiscard": true,
     "allowDrawWithEmptyHand": true,
     "saveCodeDefaultIncludeHistory": true,
-    "maxHistoryInSaveCode": 64
+    "maxHistoryInSaveCode": 64,
+    "cursePayoffMultiplier": 5,
+    "cursePayoffMinCost": 25,
+    "allowPayoffNegativePoints": false
   },
   "categories": {
     "points": {
@@ -112,7 +115,7 @@
       "name": "Single Zone",
       "points": 1,
       "count": 2,
-      "text": "No effect. Redeem for points.",
+      "text": "No effect. Redeems immediately for points.",
       "effect": {
         "type": "none"
       }
@@ -124,7 +127,7 @@
       "name": "Short Hop",
       "points": 2,
       "count": 4,
-      "text": "No effect. Redeem for points.",
+      "text": "No effect. Redeems immediately for points.",
       "effect": {
         "type": "none"
       }
@@ -136,7 +139,7 @@
       "name": "Local Fare",
       "points": 3,
       "count": 6,
-      "text": "No effect. Redeem for points.",
+      "text": "No effect. Redeems immediately for points.",
       "effect": {
         "type": "none"
       }
@@ -148,7 +151,7 @@
       "name": "Cross-Campus",
       "points": 4,
       "count": 7,
-      "text": "No effect. Redeem for points.",
+      "text": "No effect. Redeems immediately for points.",
       "effect": {
         "type": "none"
       }
@@ -160,7 +163,7 @@
       "name": "Standard Pass",
       "points": 5,
       "count": 10,
-      "text": "No effect. Redeem for points.",
+      "text": "No effect. Redeems immediately for points.",
       "effect": {
         "type": "none"
       }
@@ -172,7 +175,7 @@
       "name": "Express Token",
       "points": 6,
       "count": 6,
-      "text": "No effect. Redeem for points.",
+      "text": "No effect. Redeems immediately for points.",
       "effect": {
         "type": "none"
       }
@@ -184,7 +187,7 @@
       "name": "Limited Stop",
       "points": 7,
       "count": 4,
-      "text": "No effect. Redeem for points.",
+      "text": "No effect. Redeems immediately for points.",
       "effect": {
         "type": "none"
       }
@@ -196,7 +199,7 @@
       "name": "Day Pass",
       "points": 8,
       "count": 4,
-      "text": "No effect. Redeem for points.",
+      "text": "No effect. Redeems immediately for points.",
       "effect": {
         "type": "none"
       }
@@ -208,7 +211,7 @@
       "name": "All-Line Ticket",
       "points": 10,
       "count": 3,
-      "text": "No effect. Redeem for points.",
+      "text": "No effect. Redeems immediately for points.",
       "effect": {
         "type": "none"
       }
@@ -220,7 +223,7 @@
       "name": "Golden Transfer",
       "points": 12,
       "count": 1,
-      "text": "No effect. Redeem for points.",
+      "text": "No effect. Redeems immediately for points.",
       "effect": {
         "type": "none"
       }
@@ -232,7 +235,7 @@
       "name": "Transit Jackpot",
       "points": 15,
       "count": 1,
-      "text": "No effect. Redeem for points.",
+      "text": "No effect. Redeems immediately for points.",
       "effect": {
         "type": "none"
       }
@@ -965,5 +968,11 @@
         "type": "refresh_hand_choice"
       }
     }
-  ]
+  ],
+  "links": {
+    "mapLabel": "Transit Map",
+    "mapUrl": "",
+    "sheetLabel": "Point Entry Sheet",
+    "sheetUrl": ""
+  }
 }

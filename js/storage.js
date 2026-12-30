@@ -48,7 +48,7 @@ export function saveState(state) {
 }
 
 export function loadPrefs() {
-  const defaults = { theme: "system", reduceMotion: false };
+  const defaults = { theme: "system", reduceMotion: false, mapUrl: "", sheetUrl: "" };
   try {
     const raw = localStorage.getItem(PREFS_KEY);
     if (!raw) return defaults;

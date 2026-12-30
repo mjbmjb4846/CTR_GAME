@@ -129,3 +129,15 @@ export function calcMedian(nums) {
   const mid = Math.floor(s.length / 2);
   return s.length % 2 === 0 ? (s[mid - 1] + s[mid]) / 2 : s[mid];
 }
+
+export function sanitizeHttpUrl(raw) {
+  const s = String(raw ?? "").trim();
+  if (!s) return "";
+  const candidate = /^https?:\/\//i.test(s) ? s : (!s.includes(":") ? `https://${s}` : s);
+  try {
+    const u = new URL(candidate);
+    return u.protocol === "http:" || u.protocol === "https:" ? u.href : "";
+  } catch (_) {
+    return "";
+  }
+}
