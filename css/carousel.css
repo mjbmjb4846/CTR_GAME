@@ -1,0 +1,350 @@
+/* Peek carousel, 3D portrait card flip, and animated edge shimmer */
+.carousel-wrap {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  user-select: none;
+}
+
+.carousel-track {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  /* Padding centers a card width while allowing adjacent cards to peek from behind */
+  padding: 16px calc(50% - var(--card-w, 236px) / 2);
+  gap: 0;
+  cursor: grab;
+  flex: 1;
+  max-height: 100%;
+}
+
+.carousel-track:active {
+  cursor: grabbing;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Responsive standard playing-card dimensions (2.5 : 3.5 = 5 : 7) */
+.carousel-wrap {
+  --card-w: clamp(190px, 60vw, 268px);
+}
+
+@media (max-height: 690px) {
+  .carousel-wrap {
+    --card-w: clamp(160px, 46vw, 215px);
+  }
+}
+
+@media (min-width: 768px) {
+  .carousel-wrap {
+    --card-w: clamp(230px, 32vw, 285px);
+  }
+}
+
+.carousel-slide {
+  flex: 0 0 var(--card-w);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  /* Negative inline margin tucks neighbor edges gently behind the active card */
+  margin-inline: -16px;
+  transform-origin: center center;
+  transform: scale(var(--dist-scale, 0.84));
+  opacity: var(--dist-opacity, 0.68);
+  z-index: var(--dist-z, 1);
+}
+
+.carousel-slide:first-child {
+  margin-inline-start: 0;
+}
+
+.carousel-slide:last-child {
+  margin-inline-end: 0;
+}
+
+.carousel-slide.is-focused {
+  z-index: 10;
+}
+
+.carousel-slide.is-settled {
+  transform: none;
+  opacity: 1;
+}
+
+/* Desktop prev/next chevrons */
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 25;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.carousel-arrow.prev { left: 10px; }
+.carousel-arrow.next { right: 10px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .carousel-arrow {
+    display: inline-flex;
+  }
+}
+
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0 2px;
+  min-height: 16px;
+}
+
+.carousel-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  transition: width 0.2s, background 0.2s;
+  padding: 0;
+}
+
+.carousel-dot.is-active {
+  width: 20px;
+  background: var(--orange);
+}
+
+/* 3D Playing Card Container (2.5 : 3.5 portrait aspect ratio) */
+.card-frame {
+  width: var(--card-w);
+  aspect-ratio: 5 / 7;
+  perspective: 1100px;
+  position: relative;
+  border-radius: 15px;
+}
+
+.card-flip {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 15px;
+}
+
+.card-frame.is-face-down .card-flip {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  background: var(--surface);
+}
+
+.card-face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.card-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Drop 3D compositing layers once a card doesn't need to flip so SVG text stays crisp */
+.card-frame.is-static {
+  perspective: none;
+}
+
+.card-frame.is-static .card-flip {
+  transform-style: flat;
+  transform: none;
+  transition: none;
+}
+
+.card-frame.is-static .card-face {
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+}
+
+.card-frame.is-static .card-face-back {
+  display: none;
+}
+
+/* Animated edge shimmer ring (orange <-> purple <-> category accent) */
+.card-shimmer {
+  position: absolute;
+  inset: -2px;
+  border-radius: 17px;
+  padding: 2.5px;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 15;
+  background: conic-gradient(
+    from var(--shimmer-angle, 0deg),
+    transparent 0deg,
+    var(--card-cat-color, var(--orange)) 55deg,
+    #f2a65a 105deg,
+    transparent 165deg,
+    var(--purple) 225deg,
+    #c6a7ff 265deg,
+    transparent 330deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity 0.28s ease;
+}
+
+.card-frame.has-shimmer .card-shimmer,
+.card-frame.is-selected .card-shimmer,
+.card-frame.is-flipping .card-shimmer {
+  opacity: 1;
+  animation: shimmerSpin 2.6s linear infinite;
+}
+
+.card-frame.is-selected {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.card-frame.is-roadblock-triggered {
+  outline: 3px solid var(--danger);
+  outline-offset: 2px;
+}
+
+.card-frame.is-blocked .card-face-front {
+  filter: grayscale(0.55) opacity(0.75);
+}
+
+/* Diagonal sheen pass right when flipping face-up */
+.card-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.42) 48%,
+    rgba(242, 129, 58, 0.22) 56%,
+    transparent 75%
+  );
+  transform: translateX(-110%);
+}
+
+.card-frame.just-revealed .card-sheen {
+  opacity: 1;
+  animation: sheenSweep 0.72s ease-out forwards;
+}
+
+@property --shimmer-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes shimmerSpin {
+  to { --shimmer-angle: 360deg; }
+}
+
+@keyframes sheenSweep {
+  0%   { transform: translateX(-110%); opacity: 0.9; }
+  100% { transform: translateX(115%); opacity: 0; }
+}
+
+/* Subtle overlay status pills on Draw / Hand cards */
+.card-status-tag {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #1f1429;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.card-status-tag.is-pick { background: var(--orange); color: #190f20; border-color: #fff; }
+.card-status-tag.is-roadblock { background: var(--danger); color: #fff; border-color: #fff; }
+.card-status-tag.is-boost { background: var(--purple); color: #fff; border-color: #fff; }
+.card-status-tag.is-tap { background: rgba(25, 15, 34, 0.85); color: #f7c59f; border-color: var(--orange); }
+
+/* Empty Hand placeholder matching exact playing card ratio */
+.empty-card-slot {
+  width: var(--card-w);
+  aspect-ratio: 5 / 7;
+  margin: 0 auto;
+  border: 2px dashed var(--border-strong);
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  opacity: 0.72;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .card-flip { transition: none; }
+  .card-frame.has-shimmer .card-shimmer,
+  .card-frame.is-selected .card-shimmer,
+  .card-frame.is-flipping .card-shimmer { animation: none; opacity: 0.65; }
+  .card-frame.just-revealed .card-sheen { animation: none; display: none; }
+  .carousel-track { scroll-behavior: auto; }
+}
+
+body.reduce-motion .card-flip { transition: none; }
+body.reduce-motion .card-frame.has-shimmer .card-shimmer,
+body.reduce-motion .card-frame.is-selected .card-shimmer,
+body.reduce-motion .card-frame.is-flipping .card-shimmer { animation: none; opacity: 0.65; }
+body.reduce-motion .card-frame.just-revealed .card-sheen { animation: none; display: none; }
+body.reduce-motion .carousel-track { scroll-behavior: auto; }

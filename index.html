@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#4a2b72" />
+  <title>CATA Roulette IV</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/theme.css" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/carousel.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimal Status Bar -->
+    <header class="top-strip">
+      <div class="status-score">
+        <span class="score-value" id="score-value">0</span>
+        <span class="score-unit">pts</span>
+        <span class="mult-pill hidden" id="mult-pill">1×</span>
+      </div>
+      <div class="status-right">
+        <button type="button" class="pill-btn" id="effects-pill" aria-label="Active effects">0 Active</button>
+        <button type="button" class="pill-btn" id="hand-limit-pill" aria-label="Hand size">0/5</button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="views-container">
+      <!-- HOME: Prominent Hand Carousel + Draw/Pick Controls -->
+      <section class="view home-view is-active" data-view="home">
+        <div class="banner-strip" id="home-banners"></div>
+
+        <div class="hand-stage">
+          <div id="hand-empty" class="empty-card-slot">
+            <span id="empty-slot-label">0 / 5</span>
+            <span class="muted">No cards</span>
+          </div>
+          <div id="hand-carousel" class="hidden"></div>
+        </div>
+
+        <div class="card-actions" id="card-actions"></div>
+
+        <div class="draw-panel">
+          <div class="stepper-group">
+            <div class="stepper-label">
+              <span>Draw</span>
+              <span class="stepper-mod" id="draw-mod-label"></span>
+            </div>
+            <div class="stepper">
+              <button type="button" id="draw-dec" aria-label="Decrease draw count">−</button>
+              <span class="stepper-val" id="draw-val">3</span>
+              <button type="button" id="draw-inc" aria-label="Increase draw count">+</button>
+            </div>
+          </div>
+
+          <div class="stepper-group">
+            <div class="stepper-label">
+              <span>Pick</span>
+              <span class="stepper-mod" id="pick-mod-label"></span>
+            </div>
+            <div class="stepper">
+              <button type="button" id="pick-dec" aria-label="Decrease pick count">−</button>
+              <span class="stepper-val" id="pick-val">1</span>
+              <button type="button" id="pick-inc" aria-label="Increase pick count">+</button>
+            </div>
+          </div>
+
+          <div class="draw-submit-wrap">
+            <label class="challenge-toggle" title="Uncheck for bonus free draws that shouldn't consume challenge penalties/boosts">
+              <input type="checkbox" id="challenge-check" checked />
+              <span>Challenge</span>
+            </label>
+            <button type="button" class="btn btn-primary btn-draw" id="draw-btn">Draw</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- EFFECTS: Active Buffs / Roadblocks / Curses -->
+      <section class="view view-scroll" data-view="effects">
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="num" id="eff-mult-stat">1×</div>
+            <div class="lbl">Multiplier</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="eff-hand-stat">0/5</div>
+            <div class="lbl">Hand</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="eff-chal-stat">0</div>
+            <div class="lbl">Challenges</div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">Active Effects</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="open-curse-menu-btn">+ Apply Curse</button>
+          </div>
+          <div id="effects-list"></div>
+        </div>
+      </section>
+
+      <!-- HISTORY: Log of cards, penalties & manual changes -->
+      <section class="view view-scroll" data-view="history">
+        <div class="filter-row">
+          <button type="button" class="filter-chip is-active" data-filter="all">All</button>
+          <button type="button" class="filter-chip" data-filter="cards">Cards</button>
+          <button type="button" class="filter-chip" data-filter="penalties">Penalties</button>
+          <button type="button" class="filter-chip" data-filter="manual">Manual</button>
+        </div>
+        <div class="section-block">
+          <div id="history-list"></div>
+        </div>
+      </section>
+
+      <!-- MENU: Manual points, incoming curse, save/load, appearance, deck JSON -->
+      <section class="view view-scroll" data-view="menu">
+        <!-- Incoming Curse -->
+        <div class="section-block" id="incoming-curse-section">
+          <div class="section-head">
+            <h2 class="section-title">Apply Incoming Curse</h2>
+          </div>
+          <div class="field">
+            <select id="incoming-curse-select" class="select"></select>
+          </div>
+          <button type="button" class="btn btn-danger btn-full" id="apply-curse-btn">Apply Curse to Self</button>
+        </div>
+
+        <!-- Manual Point Modification -->
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">Manual Points</h2>
+          </div>
+          <form id="manual-pts-form">
+            <div class="row-2">
+              <div class="field">
+                <label for="manual-pts-delta">Delta (+/-)</label>
+                <input id="manual-pts-delta" class="input" type="number" step="0.25" placeholder="e.g. -5 or 10" required />
+              </div>
+              <div class="field">
+                <label for="manual-pts-reason">Explanation (required)</label>
+                <input id="manual-pts-reason" class="input" type="text" maxlength="120" placeholder="Reason" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Apply Points Change</button>
+          </form>
+        </div>
+
+        <!-- Manual Challenge Log -->
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">Completed Challenge</h2>
+          </div>
+          <form id="log-challenge-form" class="row-wrap">
+            <input id="challenge-note" class="input" style="flex:1;min-width:160px;" type="text" maxlength="100" placeholder="Optional note (sent photo)" />
+            <button type="submit" class="btn btn-secondary">+1 Challenge</button>
+          </form>
+        </div>
+
+        <!-- Save / Load Code -->
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">Save / Load Code</h2>
+            <span class="code-meta" id="save-code-stats"></span>
+          </div>
+          <div class="row-wrap" style="margin-bottom:8px;">
+            <label class="challenge-toggle">
+              <input type="checkbox" id="save-include-history" checked />
+              <span>Include history</span>
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" id="gen-save-btn">Generate</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="copy-save-btn">Copy</button>
+          </div>
+          <div class="field">
+            <textarea id="save-code-out" class="textarea" readonly placeholder="Generated alphanumeric code"></textarea>
+          </div>
+          <div class="field">
+            <label for="save-code-in">Load Code</label>
+            <textarea id="save-code-in" class="textarea" placeholder="Paste code (case-insensitive, dashes optional)"></textarea>
+          </div>
+          <button type="button" class="btn btn-primary btn-full" id="load-save-btn">Load Save Code</button>
+        </div>
+
+        <!-- Appearance -->
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">Appearance</h2>
+          </div>
+          <div class="switch-row">
+            <div>
+              <div class="switch-label">Theme</div>
+              <div class="switch-sub">Orange &amp; purple palette</div>
+            </div>
+            <select id="theme-select" class="select" style="width:130px;">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+          <div class="switch-row">
+            <div>
+              <div class="switch-label">Reduce Motion</div>
+              <div class="switch-sub">Disable flip &amp; shimmer animations</div>
+            </div>
+            <input type="checkbox" id="motion-check" style="width:20px;height:20px;accent-color:var(--purple);" />
+          </div>
+        </div>
+
+        <!-- Deck Config & Stats -->
+        <div class="section-block">
+          <details class="fold">
+            <summary>Deck JSON &amp; Stats</summary>
+            <div class="muted" id="deck-meta-line" style="margin-bottom:8px;"></div>
+            <table class="deck-table" style="margin-bottom:10px;">
+              <thead>
+                <tr><th>Category</th><th class="num">Count</th><th class="num">Share</th></tr>
+              </thead>
+              <tbody id="deck-stats-body"></tbody>
+            </table>
+            <div class="row-wrap">
+              <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+                Upload JSON
+                <input type="file" id="deck-file-input" accept=".json,application/json" hidden />
+              </label>
+              <button type="button" class="btn btn-ghost btn-sm" id="download-deck-btn">Export JSON</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="reshuffle-btn">Reshuffle</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="reset-deck-btn">Reset Default</button>
+            </div>
+          </details>
+        </div>
+
+        <!-- Admin / Testing -->
+        <div class="section-block">
+          <details class="fold">
+            <summary>Manual Card &amp; Reset</summary>
+            <div class="field">
+              <label for="admin-card-select">Add card to hand</label>
+              <select id="admin-card-select" class="select"></select>
+            </div>
+            <button type="button" class="btn btn-secondary btn-full btn-sm" id="admin-add-card-btn" style="margin-bottom:10px;">Add to Hand</button>
+            <button type="button" class="btn btn-danger btn-full btn-sm" id="reset-game-btn">Reset Game State</button>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button type="button" class="nav-item is-active" data-nav="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="12" height="16" rx="2"></rect>
+          <path d="M8 2h10a2 2 0 0 1 2 2v12"></path>
+        </svg>
+        <span>Hand</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="effects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 7v5l3 2"></path>
+        </svg>
+        <span>Effects</span>
+        <span class="nav-badge hidden" id="nav-effects-badge">0</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h16M4 12h16M4 18h10"></path>
+        </svg>
+        <span>History</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Menu</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Full-screen Draw Carousel Overlay -->
+  <div class="overlay" id="draw-overlay" role="dialog" aria-modal="true" aria-label="Draw cards">
+    <div class="overlay-head">
+      <div class="overlay-title" id="draw-overlay-title">Draw</div>
+      <button type="button" class="btn btn-ghost btn-sm" id="draw-reveal-all-btn">Reveal All</button>
+    </div>
+    <div class="overlay-body">
+      <div id="draw-carousel"></div>
+    </div>
+    <div class="overlay-foot">
+      <div class="code-meta" id="draw-status-text"></div>
+      <button type="button" class="btn btn-primary" id="draw-confirm-btn">Confirm</button>
+    </div>
+  </div>
+
+  <!-- Reusable Bottom Sheet Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-title"></h3>
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" id="modal-close-btn" aria-label="Close">×</button>
+      </div>
+      <div class="modal-content" id="modal-content"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

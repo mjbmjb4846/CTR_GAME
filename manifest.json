@@ -1,0 +1,9 @@
+{
+  "name": "CATA Roulette IV",
+  "short_name": "CATA IV",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#14101A",
+  "theme_color": "#4A2B72",
+  "icons": []
+}

@@ -1,0 +1,131 @@
+// Deck JSON loader, validator, and statistics calculator
+import { calcMedian } from "./utils.js";
+
+const CUSTOM_DECK_KEY = "cata_iv_custom_deck_v1";
+
+export const DEFAULT_RULES = {
+  baseHandLimit: 5,
+  defaultDrawCount: 3,
+  defaultPickCount: 1,
+  multiplierStackMode: "multiply",
+  applyMultiplierToDiscardClaims: false,
+  requireAllCardsFlipped: true,
+  roundPointsTo: 0.25,
+  roadblockAutoDiscard: true,
+  allowDrawWithEmptyHand: true,
+  saveCodeDefaultIncludeHistory: true,
+  maxHistoryInSaveCode: 64,
+  useCategorySvgTemplates: false
+};
+
+export function validateDeck(raw) {
+  if (!raw || typeof raw !== "object") {
+    throw new Error("Deck JSON must be an object.");
+  }
+  if (!raw.categories || typeof raw.categories !== "object") {
+    throw new Error("Deck JSON is missing a valid `categories` object.");
+  }
+  if (!Array.isArray(raw.cards) || raw.cards.length === 0) {
+    throw new Error("Deck JSON must include a non-empty `cards` array.");
+  }
+
+  const ids = new Set();
+  const codes = new Set();
+  for (const c of raw.cards) {
+    if (!c || typeof c !== "object") throw new Error("Invalid card entry.");
+    if (!c.id || typeof c.id !== "string") throw new Error("Every card requires a string `id`.");
+    if (ids.has(c.id)) throw new Error(`Duplicate card id: ${c.id}`);
+    ids.add(c.id);
+
+    if (!Number.isInteger(c.code) || c.code < 0 || c.code > 254) {
+      throw new Error(`Card ${c.id} requires integer \`code\` in 0..254.`);
+    }
+    if (codes.has(c.code)) throw new Error(`Duplicate card code: ${c.code}`);
+    codes.add(c.code);
+
+    if (!raw.categories[c.category]) {
+      throw new Error(`Card ${c.id} references unknown category "${c.category}".`);
+    }
+    if (!Number.isFinite(c.points)) {
+      throw new Error(`Card ${c.id} requires numeric \`points\`.`);
+    }
+    if (!Number.isInteger(c.count) || c.count < 0) {
+      throw new Error(`Card ${c.id} requires non-negative integer \`count\`.`);
+    }
+    if (!c.effect || typeof c.effect !== "object" || !c.effect.type) {
+      c.effect = { type: "none" };
+    }
+  }
+
+  return {
+    schemaVersion: raw.schemaVersion ?? 1,
+    meta: raw.meta ?? { name: "Custom Deck", deckId: "custom" },
+    rules: { ...DEFAULT_RULES, ...(raw.rules || {}) },
+    categories: raw.categories,
+    cards: raw.cards
+  };
+}
+
+export async function loadDeckConfig() {
+  const customRaw = localStorage.getItem(CUSTOM_DECK_KEY);
+  if (customRaw) {
+    try {
+      const parsed = validateDeck(JSON.parse(customRaw));
+      return { deck: parsed, isCustom: true };
+    } catch (err) {
+      console.warn("Saved custom deck invalid, falling back to default:", err);
+      localStorage.removeItem(CUSTOM_DECK_KEY);
+    }
+  }
+
+  const res = await fetch("./data/deck.json", { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`Failed to load data/deck.json (HTTP ${res.status})`);
+  }
+  const deck = validateDeck(await res.json());
+  return { deck, isCustom: false };
+}
+
+export function saveCustomDeck(rawJsonText) {
+  const parsed = validateDeck(JSON.parse(rawJsonText));
+  localStorage.setItem(CUSTOM_DECK_KEY, JSON.stringify(parsed));
+  return parsed;
+}
+
+export function clearCustomDeck() {
+  localStorage.removeItem(CUSTOM_DECK_KEY);
+}
+
+export function buildCardMaps(deck) {
+  const byId = new Map();
+  const byCode = new Map();
+  for (const c of deck.cards) {
+    byId.set(c.id, c);
+    byCode.set(c.code, c);
+  }
+  return { byId, byCode };
+}
+
+export function buildShoePool(deck) {
+  const pool = [];
+  for (const c of deck.cards) {
+    for (let i = 0; i < c.count; i++) pool.push(c.id);
+  }
+  return pool;
+}
+
+export function computeDeckStats(deck) {
+  const pts = [];
+  const byCat = {};
+  for (const key of Object.keys(deck.categories)) {
+    byCat[key] = 0;
+  }
+  for (const c of deck.cards) {
+    byCat[c.category] = (byCat[c.category] || 0) + c.count;
+    for (let i = 0; i < c.count; i++) pts.push(c.points);
+  }
+  const total = pts.length;
+  const median = calcMedian(pts);
+  const mean = total ? pts.reduce((a, b) => a + b, 0) / total : 0;
+  return { total, median, mean, byCat };
+}

@@ -1,0 +1,969 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "name": "CATA Roulette IV",
+    "deckId": "cata-iv-default-v1",
+    "description": "Configurable transit card game deck. Adjust counts, points, colors, and effect params freely; keep numeric `code` values stable (0-254) so existing save codes decode cleanly."
+  },
+  "rules": {
+    "baseHandLimit": 5,
+    "defaultDrawCount": 3,
+    "defaultPickCount": 1,
+    "multiplierStackMode": "multiply",
+    "applyMultiplierToDiscardClaims": false,
+    "requireAllCardsFlipped": true,
+    "roundPointsTo": 0.25,
+    "roadblockAutoDiscard": true,
+    "allowDrawWithEmptyHand": true,
+    "saveCodeDefaultIncludeHistory": true,
+    "maxHistoryInSaveCode": 64
+  },
+  "categories": {
+    "points": {
+      "label": "Points",
+      "shortLabel": "PTS",
+      "badge": "INSTANT POINTS",
+      "colorLight": "#D95D1E",
+      "colorDark": "#F27D38",
+      "entersHand": false,
+      "instantOnPick": true,
+      "instantOnDraw": false,
+      "playable": false,
+      "requiresDiscordCopy": false,
+      "target": "self",
+      "footer": "Redeems immediately on pick"
+    },
+    "boost": {
+      "label": "Boost",
+      "shortLabel": "BST",
+      "badge": "INSTANT SELF",
+      "colorLight": "#B86E08",
+      "colorDark": "#E6A23C",
+      "entersHand": false,
+      "instantOnPick": true,
+      "instantOnDraw": false,
+      "playable": true,
+      "requiresDiscordCopy": false,
+      "target": "self",
+      "footer": "Applies immediately on pick"
+    },
+    "powerup": {
+      "label": "Powerup",
+      "shortLabel": "PWR",
+      "badge": "SELF EFFECT",
+      "colorLight": "#66399E",
+      "colorDark": "#A783E8",
+      "entersHand": true,
+      "instantOnPick": false,
+      "instantOnDraw": false,
+      "playable": true,
+      "requiresDiscordCopy": true,
+      "target": "self",
+      "footer": "Keep in hand \u2022 Play or redeem"
+    },
+    "curse": {
+      "label": "Curse",
+      "shortLabel": "CRS",
+      "badge": "OPPONENT",
+      "colorLight": "#9C245B",
+      "colorDark": "#E06399",
+      "entersHand": true,
+      "instantOnPick": false,
+      "instantOnDraw": false,
+      "playable": true,
+      "requiresDiscordCopy": true,
+      "target": "opponent",
+      "footer": "Play on another team or redeem"
+    },
+    "roadblock": {
+      "label": "Roadblock",
+      "shortLabel": "BLK",
+      "badge": "AUTO TRIGGER",
+      "colorLight": "#B23222",
+      "colorDark": "#E65F4C",
+      "entersHand": false,
+      "instantOnPick": false,
+      "instantOnDraw": true,
+      "playable": false,
+      "requiresDiscordCopy": false,
+      "target": "self",
+      "footer": "Triggers on draw \u2022 Cannot pick"
+    },
+    "gambit": {
+      "label": "Gambit",
+      "shortLabel": "GMB",
+      "badge": "WILD CARD",
+      "colorLight": "#3B4F91",
+      "colorDark": "#809AE6",
+      "entersHand": true,
+      "instantOnPick": false,
+      "instantOnDraw": false,
+      "playable": true,
+      "requiresDiscordCopy": true,
+      "target": "mixed",
+      "footer": "Risk/trade effect or redeem"
+    }
+  },
+  "cards": [
+    {
+      "code": 0,
+      "id": "pts_1",
+      "category": "points",
+      "name": "Single Zone",
+      "points": 1,
+      "count": 2,
+      "text": "No effect. Redeem for points.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 1,
+      "id": "pts_2",
+      "category": "points",
+      "name": "Short Hop",
+      "points": 2,
+      "count": 4,
+      "text": "No effect. Redeem for points.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 2,
+      "id": "pts_3",
+      "category": "points",
+      "name": "Local Fare",
+      "points": 3,
+      "count": 6,
+      "text": "No effect. Redeem for points.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 3,
+      "id": "pts_4",
+      "category": "points",
+      "name": "Cross-Campus",
+      "points": 4,
+      "count": 7,
+      "text": "No effect. Redeem for points.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 4,
+      "id": "pts_5",
+      "category": "points",
+      "name": "Standard Pass",
+      "points": 5,
+      "count": 10,
+      "text": "No effect. Redeem for points.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 5,
+      "id": "pts_6",
+      "category": "points",
+      "name": "Express Token",
+      "points": 6,
+      "count": 6,
+      "text": "No effect. Redeem for points.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 6,
+      "id": "pts_7",
+      "category": "points",
+      "name": "Limited Stop",
+      "points": 7,
+      "count": 4,
+      "text": "No effect. Redeem for points.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 7,
+      "id": "pts_8",
+      "category": "points",
+      "name": "Day Pass",
+      "points": 8,
+      "count": 4,
+      "text": "No effect. Redeem for points.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 8,
+      "id": "pts_10",
+      "category": "points",
+      "name": "All-Line Ticket",
+      "points": 10,
+      "count": 3,
+      "text": "No effect. Redeem for points.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 9,
+      "id": "pts_12",
+      "category": "points",
+      "name": "Golden Transfer",
+      "points": 12,
+      "count": 1,
+      "text": "No effect. Redeem for points.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 10,
+      "id": "pts_15",
+      "category": "points",
+      "name": "Transit Jackpot",
+      "points": 15,
+      "count": 1,
+      "text": "No effect. Redeem for points.",
+      "effect": {
+        "type": "none"
+      }
+    },
+    {
+      "code": 20,
+      "id": "bst_dbl_15",
+      "category": "boost",
+      "name": "Double Fare 15",
+      "points": 4,
+      "count": 2,
+      "text": "Double point card value for the next 15 minutes.",
+      "effect": {
+        "type": "point_mult_time",
+        "multiplier": 2,
+        "minutes": 15
+      }
+    },
+    {
+      "code": 21,
+      "id": "bst_dbl_25",
+      "category": "boost",
+      "name": "Double Fare 25",
+      "points": 5,
+      "count": 2,
+      "text": "Double point card value for the next 25 minutes.",
+      "effect": {
+        "type": "point_mult_time",
+        "multiplier": 2,
+        "minutes": 25
+      }
+    },
+    {
+      "code": 22,
+      "id": "bst_dbl_30",
+      "category": "boost",
+      "name": "Double Fare 30",
+      "points": 6,
+      "count": 1,
+      "text": "Double point card value for the next 30 minutes.",
+      "effect": {
+        "type": "point_mult_time",
+        "multiplier": 2,
+        "minutes": 30
+      }
+    },
+    {
+      "code": 23,
+      "id": "bst_drw_15",
+      "category": "boost",
+      "name": "Bonus Pull 15",
+      "points": 4,
+      "count": 2,
+      "text": "Draw 2 more cards for any challenge completed in the next 15 minutes.",
+      "effect": {
+        "type": "draw_bonus_time",
+        "drawDelta": 2,
+        "minutes": 15
+      }
+    },
+    {
+      "code": 24,
+      "id": "bst_drw_25",
+      "category": "boost",
+      "name": "Bonus Pull 25",
+      "points": 5,
+      "count": 1,
+      "text": "Draw 2 more cards for any challenge completed in the next 25 minutes.",
+      "effect": {
+        "type": "draw_bonus_time",
+        "drawDelta": 2,
+        "minutes": 25
+      }
+    },
+    {
+      "code": 25,
+      "id": "bst_drw_30",
+      "category": "boost",
+      "name": "Bonus Pull 30",
+      "points": 6,
+      "count": 1,
+      "text": "Draw 2 more cards for any challenge completed in the next 30 minutes.",
+      "effect": {
+        "type": "draw_bonus_time",
+        "drawDelta": 2,
+        "minutes": 30
+      }
+    },
+    {
+      "code": 26,
+      "id": "bst_pck_20",
+      "category": "boost",
+      "name": "Extra Pick 20",
+      "points": 4,
+      "count": 2,
+      "text": "Add 1 extra drawn card to your hand for challenges completed in the next 20 minutes.",
+      "effect": {
+        "type": "pick_bonus_time",
+        "pickDelta": 1,
+        "minutes": 20
+      }
+    },
+    {
+      "code": 27,
+      "id": "bst_pck_30",
+      "category": "boost",
+      "name": "Extra Pick 30",
+      "points": 5,
+      "count": 1,
+      "text": "Add 1 extra drawn card to your hand for challenges completed in the next 30 minutes.",
+      "effect": {
+        "type": "pick_bonus_time",
+        "pickDelta": 1,
+        "minutes": 30
+      }
+    },
+    {
+      "code": 28,
+      "id": "bst_pck_40",
+      "category": "boost",
+      "name": "Extra Pick 40",
+      "points": 6,
+      "count": 1,
+      "text": "Add 1 extra drawn card to your hand for challenges completed in the next 40 minutes.",
+      "effect": {
+        "type": "pick_bonus_time",
+        "pickDelta": 1,
+        "minutes": 40
+      }
+    },
+    {
+      "code": 29,
+      "id": "bst_swap",
+      "category": "boost",
+      "name": "Blind Swap",
+      "points": 5,
+      "count": 3,
+      "text": "Swap a card of your choice from your hand with a random card from an opponent's hand.",
+      "effect": {
+        "type": "swap_opponent_random"
+      }
+    },
+    {
+      "code": 30,
+      "id": "bst_cash150",
+      "category": "boost",
+      "name": "Cash Out 150%",
+      "points": 4,
+      "count": 3,
+      "text": "Discard a card of your choice from your hand and claim 150% of its point value. If your hand is empty, draw 1 card.",
+      "effect": {
+        "type": "discard_choice_claim",
+        "percent": 150,
+        "emptyDraw": 1
+      }
+    },
+    {
+      "code": 31,
+      "id": "bst_slot_perm",
+      "category": "boost",
+      "name": "Hand Upgrade",
+      "points": 7,
+      "count": 2,
+      "text": "Permanently expand your maximum hand size by 1 slot.",
+      "effect": {
+        "type": "hand_slot_perm",
+        "delta": 1
+      }
+    },
+    {
+      "code": 40,
+      "id": "pwr_dbl_2c",
+      "category": "powerup",
+      "name": "2x Next 2",
+      "points": 5,
+      "count": 2,
+      "text": "Double point card value for your next 2 point cards.",
+      "effect": {
+        "type": "point_mult_cards",
+        "multiplier": 2,
+        "charges": 2
+      }
+    },
+    {
+      "code": 41,
+      "id": "pwr_dbl_3c",
+      "category": "powerup",
+      "name": "2x Next 3",
+      "points": 6,
+      "count": 1,
+      "text": "Double point card value for your next 3 point cards.",
+      "effect": {
+        "type": "point_mult_cards",
+        "multiplier": 2,
+        "charges": 3
+      }
+    },
+    {
+      "code": 42,
+      "id": "pwr_dbl_4c",
+      "category": "powerup",
+      "name": "2x Next 4",
+      "points": 7,
+      "count": 1,
+      "text": "Double point card value for your next 4 point cards.",
+      "effect": {
+        "type": "point_mult_cards",
+        "multiplier": 2,
+        "charges": 4
+      }
+    },
+    {
+      "code": 43,
+      "id": "pwr_dbl_5c",
+      "category": "powerup",
+      "name": "2x Next 5",
+      "points": 8,
+      "count": 1,
+      "text": "Double point card value for your next 5 point cards.",
+      "effect": {
+        "type": "point_mult_cards",
+        "multiplier": 2,
+        "charges": 5
+      }
+    },
+    {
+      "code": 44,
+      "id": "pwr_steal_rnd",
+      "category": "powerup",
+      "name": "Pickpocket",
+      "points": 5,
+      "count": 2,
+      "text": "Steal a random card from another team's hand.",
+      "effect": {
+        "type": "steal_opponent",
+        "mode": "random"
+      }
+    },
+    {
+      "code": 45,
+      "id": "pwr_steal_pick",
+      "category": "powerup",
+      "name": "Ticket Heist",
+      "points": 6,
+      "count": 1,
+      "text": "Steal a card of your choice from another team's hand.",
+      "effect": {
+        "type": "steal_opponent",
+        "mode": "choice"
+      }
+    },
+    {
+      "code": 46,
+      "id": "pwr_keepall_20",
+      "category": "powerup",
+      "name": "Open Doors 20",
+      "points": 5,
+      "count": 1,
+      "text": "Add as many drawn cards as you want to your hand for 20 minutes (hand size still applies).",
+      "effect": {
+        "type": "pick_unlimited_time",
+        "minutes": 20
+      }
+    },
+    {
+      "code": 47,
+      "id": "pwr_keepall_40",
+      "category": "powerup",
+      "name": "Open Doors 40",
+      "points": 6,
+      "count": 1,
+      "text": "Add as many drawn cards as you want to your hand for 40 minutes (hand size still applies).",
+      "effect": {
+        "type": "pick_unlimited_time",
+        "minutes": 40
+      }
+    },
+    {
+      "code": 48,
+      "id": "pwr_keepall_60",
+      "category": "powerup",
+      "name": "Open Doors 60",
+      "points": 7,
+      "count": 1,
+      "text": "Add as many drawn cards as you want to your hand for 60 minutes (hand size still applies).",
+      "effect": {
+        "type": "pick_unlimited_time",
+        "minutes": 60
+      }
+    },
+    {
+      "code": 49,
+      "id": "pwr_slot_2h",
+      "category": "powerup",
+      "name": "Spare Seat",
+      "points": 5,
+      "count": 2,
+      "text": "Add 1 additional slot to your hand for the next 2 hours.",
+      "effect": {
+        "type": "hand_slot_time",
+        "delta": 1,
+        "minutes": 120
+      }
+    },
+    {
+      "code": 50,
+      "id": "pwr_cleanse_1",
+      "category": "powerup",
+      "name": "Clear Signal",
+      "points": 5,
+      "count": 3,
+      "text": "Nullify one curse or roadblock currently affecting your team.",
+      "effect": {
+        "type": "nullify_one"
+      }
+    },
+    {
+      "code": 51,
+      "id": "pwr_cleanse_all",
+      "category": "powerup",
+      "name": "Green Wave",
+      "points": 7,
+      "count": 1,
+      "text": "Nullify all curses and roadblocks currently affecting your team.",
+      "effect": {
+        "type": "nullify_all"
+      }
+    },
+    {
+      "code": 60,
+      "id": "blk_hlf_10",
+      "category": "roadblock",
+      "name": "Signal Delay 10",
+      "points": 3,
+      "count": 1,
+      "text": "Half point card value for the next 10 minutes.",
+      "effect": {
+        "type": "point_mult_time",
+        "multiplier": 0.5,
+        "minutes": 10
+      }
+    },
+    {
+      "code": 61,
+      "id": "blk_hlf_15",
+      "category": "roadblock",
+      "name": "Signal Delay 15",
+      "points": 4,
+      "count": 1,
+      "text": "Half point card value for the next 15 minutes.",
+      "effect": {
+        "type": "point_mult_time",
+        "multiplier": 0.5,
+        "minutes": 15
+      }
+    },
+    {
+      "code": 62,
+      "id": "blk_hlf_20",
+      "category": "roadblock",
+      "name": "Signal Delay 20",
+      "points": 5,
+      "count": 1,
+      "text": "Half point card value for the next 20 minutes.",
+      "effect": {
+        "type": "point_mult_time",
+        "multiplier": 0.5,
+        "minutes": 20
+      }
+    },
+    {
+      "code": 63,
+      "id": "blk_drnd_25",
+      "category": "roadblock",
+      "name": "Fare Drop 25%",
+      "points": 3,
+      "count": 1,
+      "text": "Discard a random card from your hand and claim 25% of its point value.",
+      "effect": {
+        "type": "discard_random_claim",
+        "percent": 25
+      }
+    },
+    {
+      "code": 64,
+      "id": "blk_drnd_30",
+      "category": "roadblock",
+      "name": "Fare Drop 30%",
+      "points": 4,
+      "count": 1,
+      "text": "Discard a random card from your hand and claim 30% of its point value.",
+      "effect": {
+        "type": "discard_random_claim",
+        "percent": 30
+      }
+    },
+    {
+      "code": 65,
+      "id": "blk_drnd_50",
+      "category": "roadblock",
+      "name": "Fare Drop 50%",
+      "points": 5,
+      "count": 1,
+      "text": "Discard a random card from your hand and claim 50% of its point value.",
+      "effect": {
+        "type": "discard_random_claim",
+        "percent": 50
+      }
+    },
+    {
+      "code": 66,
+      "id": "blk_noadd_10",
+      "category": "roadblock",
+      "name": "Full Bus 10",
+      "points": 4,
+      "count": 2,
+      "text": "No adding cards to your hand for the next 10 minutes.",
+      "effect": {
+        "type": "no_add_time",
+        "minutes": 10
+      }
+    },
+    {
+      "code": 67,
+      "id": "blk_noadd_20",
+      "category": "roadblock",
+      "name": "Full Bus 20",
+      "points": 5,
+      "count": 1,
+      "text": "No adding cards to your hand for the next 20 minutes.",
+      "effect": {
+        "type": "no_add_time",
+        "minutes": 20
+      }
+    },
+    {
+      "code": 68,
+      "id": "blk_noplay_10",
+      "category": "roadblock",
+      "name": "Out of Service 10",
+      "points": 4,
+      "count": 1,
+      "text": "No playing cards from your hand for the next 10 minutes.",
+      "effect": {
+        "type": "no_play_time",
+        "minutes": 10
+      }
+    },
+    {
+      "code": 69,
+      "id": "blk_noplay_20",
+      "category": "roadblock",
+      "name": "Out of Service 20",
+      "points": 5,
+      "count": 1,
+      "text": "No playing cards from your hand for the next 20 minutes.",
+      "effect": {
+        "type": "no_play_time",
+        "minutes": 20
+      }
+    },
+    {
+      "code": 70,
+      "id": "blk_half_70",
+      "category": "roadblock",
+      "name": "Detour Cut 70%",
+      "points": 6,
+      "count": 1,
+      "text": "Discard half your hand (round down) and claim 70% of those cards' point value.",
+      "effect": {
+        "type": "discard_half_claim",
+        "percent": 70
+      }
+    },
+    {
+      "code": 71,
+      "id": "blk_half_80",
+      "category": "roadblock",
+      "name": "Detour Cut 80%",
+      "points": 5,
+      "count": 1,
+      "text": "Discard half your hand (round down) and claim 80% of those cards' point value.",
+      "effect": {
+        "type": "discard_half_claim",
+        "percent": 80
+      }
+    },
+    {
+      "code": 80,
+      "id": "crs_hlf_1c",
+      "category": "curse",
+      "name": "Reduced Fare 1",
+      "points": 4,
+      "count": 1,
+      "text": "Target team gets half point card value for their next 1 point card.",
+      "effect": {
+        "type": "point_mult_cards",
+        "multiplier": 0.5,
+        "charges": 1
+      }
+    },
+    {
+      "code": 81,
+      "id": "crs_hlf_2c",
+      "category": "curse",
+      "name": "Reduced Fare 2",
+      "points": 5,
+      "count": 1,
+      "text": "Target team gets half point card value for their next 2 point cards.",
+      "effect": {
+        "type": "point_mult_cards",
+        "multiplier": 0.5,
+        "charges": 2
+      }
+    },
+    {
+      "code": 82,
+      "id": "crs_hlf_3c",
+      "category": "curse",
+      "name": "Reduced Fare 3",
+      "points": 6,
+      "count": 1,
+      "text": "Target team gets half point card value for their next 3 point cards.",
+      "effect": {
+        "type": "point_mult_cards",
+        "multiplier": 0.5,
+        "charges": 3
+      }
+    },
+    {
+      "code": 83,
+      "id": "crs_less_1",
+      "category": "curse",
+      "name": "Missed Stop 1",
+      "points": 5,
+      "count": 1,
+      "text": "1 less draw and pick for the target team's next 1 challenge completion.",
+      "effect": {
+        "type": "draw_pick_penalty_challenges",
+        "drawDelta": -1,
+        "pickDelta": -1,
+        "charges": 1
+      }
+    },
+    {
+      "code": 84,
+      "id": "crs_less_2",
+      "category": "curse",
+      "name": "Missed Stop 2",
+      "points": 6,
+      "count": 1,
+      "text": "1 less draw and pick for the target team's next 2 challenge completions.",
+      "effect": {
+        "type": "draw_pick_penalty_challenges",
+        "drawDelta": -1,
+        "pickDelta": -1,
+        "charges": 2
+      }
+    },
+    {
+      "code": 85,
+      "id": "crs_less_3",
+      "category": "curse",
+      "name": "Missed Stop 3",
+      "points": 7,
+      "count": 1,
+      "text": "1 less draw and pick for the target team's next 3 challenge completions.",
+      "effect": {
+        "type": "draw_pick_penalty_challenges",
+        "drawDelta": -1,
+        "pickDelta": -1,
+        "charges": 3
+      }
+    },
+    {
+      "code": 86,
+      "id": "crs_noplay_20",
+      "category": "curse",
+      "name": "Bus Freeze 20",
+      "points": 5,
+      "count": 1,
+      "text": "Target team cannot play cards from their hand for 20 minutes.",
+      "effect": {
+        "type": "no_play_time",
+        "minutes": 20
+      }
+    },
+    {
+      "code": 87,
+      "id": "crs_noplay_30",
+      "category": "curse",
+      "name": "Bus Freeze 30",
+      "points": 6,
+      "count": 1,
+      "text": "Target team cannot play cards from their hand for 30 minutes.",
+      "effect": {
+        "type": "no_play_time",
+        "minutes": 30
+      }
+    },
+    {
+      "code": 88,
+      "id": "crs_noplay_45",
+      "category": "curse",
+      "name": "Bus Freeze 45",
+      "points": 7,
+      "count": 1,
+      "text": "Target team cannot play cards from their hand for 45 minutes.",
+      "effect": {
+        "type": "no_play_time",
+        "minutes": 45
+      }
+    },
+    {
+      "code": 89,
+      "id": "crs_rmslot_60",
+      "category": "curse",
+      "name": "Seat Lock 1h",
+      "points": 5,
+      "count": 1,
+      "text": "Remove 1 slot from target team's hand for 1 hour. Discard a card of choice if needed (0 pts).",
+      "effect": {
+        "type": "hand_slot_time",
+        "delta": -1,
+        "minutes": 60
+      }
+    },
+    {
+      "code": 90,
+      "id": "crs_rmslot_90",
+      "category": "curse",
+      "name": "Seat Lock 1.5h",
+      "points": 6,
+      "count": 1,
+      "text": "Remove 1 slot from target team's hand for 1.5 hours. Discard a card of choice if needed (0 pts).",
+      "effect": {
+        "type": "hand_slot_time",
+        "delta": -1,
+        "minutes": 90
+      }
+    },
+    {
+      "code": 91,
+      "id": "crs_rmslot_120",
+      "category": "curse",
+      "name": "Seat Lock 2h",
+      "points": 7,
+      "count": 1,
+      "text": "Remove 1 slot from target team's hand for 2 hours. Discard a card of choice if needed (0 pts).",
+      "effect": {
+        "type": "hand_slot_time",
+        "delta": -1,
+        "minutes": 120
+      }
+    },
+    {
+      "code": 92,
+      "id": "crs_half_50",
+      "category": "curse",
+      "name": "Purge 50%",
+      "points": 6,
+      "count": 1,
+      "text": "Target team discards half their hand (round down) and claims 50% of those cards' points. No effect if empty.",
+      "effect": {
+        "type": "discard_half_claim",
+        "percent": 50
+      }
+    },
+    {
+      "code": 93,
+      "id": "crs_half_60",
+      "category": "curse",
+      "name": "Purge 60%",
+      "points": 5,
+      "count": 1,
+      "text": "Target team discards half their hand (round down) and claims 60% of those cards' points. No effect if empty.",
+      "effect": {
+        "type": "discard_half_claim",
+        "percent": 60
+      }
+    },
+    {
+      "code": 94,
+      "id": "crs_half_70",
+      "category": "curse",
+      "name": "Purge 70%",
+      "points": 4,
+      "count": 1,
+      "text": "Target team discards half their hand (round down) and claims 70% of those cards' points. No effect if empty.",
+      "effect": {
+        "type": "discard_half_claim",
+        "percent": 70
+      }
+    },
+    {
+      "code": 110,
+      "id": "gmb_flip",
+      "category": "gambit",
+      "name": "Double or Zilch",
+      "points": 5,
+      "count": 2,
+      "text": "Flip a coin: win 200% of this card's point value, or claim 0 points.",
+      "effect": {
+        "type": "coin_flip_points",
+        "multiplier": 2
+      }
+    },
+    {
+      "code": 111,
+      "id": "gmb_xfer",
+      "category": "gambit",
+      "name": "Fare Transfer",
+      "points": 5,
+      "count": 2,
+      "text": "Gift a card of your choice from your hand to another team; claim 125% of its point value.",
+      "effect": {
+        "type": "gift_opponent_claim",
+        "percent": 125
+      }
+    },
+    {
+      "code": 112,
+      "id": "gmb_refresh",
+      "category": "gambit",
+      "name": "End-of-Line Swap",
+      "points": 6,
+      "count": 2,
+      "text": "Discard any cards of your choice from your hand and immediately draw that many replacements.",
+      "effect": {
+        "type": "refresh_hand_choice"
+      }
+    }
+  ]
+}

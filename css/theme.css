@@ -1,0 +1,88 @@
+/* Color theme tokens: orange & purple transit palette */
+:root {
+  color-scheme: light;
+  --bg: #f6f2ee;
+  --bg-alt: #eee8f4;
+  --surface: #ffffff;
+  --surface-elev: #fdfcfb;
+  --surface-muted: #efeaf4;
+  --border: #d9cfe2;
+  --border-strong: #bcaec9;
+
+  --text: #1f1429;
+  --text-muted: #655773;
+  --text-on-accent: #ffffff;
+
+  /* Core brand pair: transit orange + royal plum */
+  --orange: #d95d1e;
+  --orange-hover: #bd4c13;
+  --orange-soft: #fbeae0;
+  --purple: #5b3788;
+  --purple-hover: #47286e;
+  --purple-soft: #ece4f6;
+
+  --danger: #b23222;
+  --danger-soft: #fbe7e4;
+  --good: #2d7a4f;
+  --good-soft: #e3f4eb;
+
+  /* Category accents (light) */
+  --cat-points: #d95d1e;
+  --cat-boost: #b86e08;
+  --cat-powerup: #66399e;
+  --cat-curse: #9c245b;
+  --cat-roadblock: #b23222;
+  --cat-gambit: #3b4f91;
+
+  --shadow-sm: 0 1px 2px rgba(31, 20, 41, 0.08);
+  --shadow-card: 0 10px 26px rgba(38, 22, 54, 0.16);
+  --shadow-sheet: 0 -8px 28px rgba(31, 20, 41, 0.18);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --nav-h: 62px;
+  --top-h: 52px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #140f1b;
+  --bg-alt: #1d1527;
+  --surface: #20182b;
+  --surface-elev: #271e34;
+  --surface-muted: #2a2038;
+  --border: #3a2d4b;
+  --border-strong: #534169;
+
+  --text: #f3eff7;
+  --text-muted: #aba0bc;
+  --text-on-accent: #180f21;
+
+  --orange: #f2813a;
+  --orange-hover: #ff944f;
+  --orange-soft: #3a241b;
+  --purple: #a783e8;
+  --purple-hover: #b89af0;
+  --purple-soft: #2e2242;
+
+  --danger: #e66350;
+  --danger-soft: #3b1e1c;
+  --good: #5ec289;
+  --good-soft: #1b3326;
+
+  /* Category accents (dark) */
+  --cat-points: #f27d38;
+  --cat-boost: #e6a23c;
+  --cat-powerup: #a783e8;
+  --cat-curse: #e06399;
+  --cat-roadblock: #e65f4c;
+  --cat-gambit: #809ae6;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.5);
+  --shadow-sheet: 0 -10px 32px rgba(0, 0, 0, 0.55);
+}
